@@ -54,7 +54,7 @@ All in `core/designsystem/.../component/`; icons in `icon/DkIcons.kt`. Every com
 | `DkBanner`, `BannerKind` | Gold attention banner, mintPale info banner |
 | `DkEmptyState` | Open-ledger drawing, title, help line, optional action |
 | `DkNavBar`, `DkNavItem` | Four-tab bottom bar |
-| `DkTopBar` | 56 dp bar with back arrow (or close cross on S05) and title, optional end actions such as S06 edit (S02 onwards) |
+| `DkTopBar` | 56 dp bar with back arrow (or close cross on S05) and title, an optional subtitle (S07 "সাপ্লায়ার · নতুন লেনদেন") and optional end actions such as S06 edit (S02 onwards) |
 | `DkTextField` | Outlined 56 dp field with label on the border, hint or error line, length limit (S02, S05) |
 | `DkChoiceCards`, `Choice` | 56 dp radio cards; the chosen one is mint with a primary outline (S01 language) |
 | `DkWelcomeIllustration` | S01 shop-and-khata drawing in theme colours |

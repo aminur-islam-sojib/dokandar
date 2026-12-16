@@ -98,4 +98,37 @@
     <string name="ledger_tag">%1$s %2$s</string>
     <string name="ledger_no_entries">এখনো কোনো লেনদেন নেই। দিলাম বা পেলাম চাপুন।</string>
     <string name="ledger_none" translatable="false">–</string>
+    <string name="entry_back">পেছনে যান</string>
+    <string name="entry_subtitle_new">%1$s · নতুন লেনদেন</string>
+    <string name="entry_subtitle_edit">%1$s · লেনদেন এডিট</string>
+    <string name="entry_gave">দিলাম</string>
+    <string name="entry_got">পেলাম</string>
+    <string name="entry_got_supplier">পেলাম / কেনা</string>
+    <string name="entry_card_selected">টাইপ হচ্ছে</string>
+    <string name="entry_before">আগে</string>
+    <string name="entry_after">এখন</string>
+    <string name="entry_note">বিবরণ (ঐচ্ছিক)</string>
+    <string name="entry_date_today">আজ, %1$s</string>
+    <string name="entry_date_change">তারিখ বদলান, এখন %1$s</string>
+    <string name="entry_photo">ছবি</string>
+    <string name="entry_photo_added">ছবি যোগ হয়েছে</string>
+    <string name="entry_photo_gallery">গ্যালারি থেকে নিন</string>
+    <string name="entry_photo_camera">ক্যামেরায় তুলুন</string>
+    <string name="entry_photo_remove">ছবি সরান</string>
+    <string name="entry_photo_unreadable">ছবিটা খোলা গেল না। আরেকটা ছবি দিন।</string>
+    <string name="entry_camera_unavailable">ক্যামেরা খোলা গেল না। গ্যালারি থেকে ছবি দিন।</string>
+    <string name="entry_key_divide">ভাগ</string>
+    <string name="entry_key_times">গুণ</string>
+    <string name="entry_key_minus">বিয়োগ</string>
+    <string name="entry_key_plus">যোগ</string>
+    <string name="entry_key_equals">সমান</string>
+    <string name="entry_key_backspace">মুছুন</string>
+    <string name="entry_save">সেভ করুন</string>
+    <string name="entry_error_both_zero">দিলাম বা পেলাম, অন্তত একটিতে টাকা লিখুন।</string>
+    <string name="entry_error_negative">ফল শূন্যের নিচে। অংকটা ঠিক করুন।</string>
+    <string name="entry_error_too_large">এক লেনদেনে ১০ কোটি টাকার বেশি লেখা যায় না।</string>
+    <string name="entry_error_divide_zero">শূন্য দিয়ে ভাগ করা যায় না।</string>
+    <string name="entry_error_future">সামনের তারিখ দেওয়া যায় না।</string>
+    <string name="entry_error_note">বিবরণ ২০০ অক্ষরের মধ্যে লিখুন।</string>
+    <string name="entry_error_invalid">অংকটা বোঝা যাচ্ছে না।</string>
 </resources>

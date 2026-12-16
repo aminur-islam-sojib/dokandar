@@ -37,6 +37,7 @@ enum class InputError {
     PHONE_INVALID,
     AMOUNT_INVALID,
     AMOUNT_TOO_MANY_DECIMALS,
+    DIVIDE_BY_ZERO,
 }
 
 /** R-D1: entries may not be dated after the phone's today. */

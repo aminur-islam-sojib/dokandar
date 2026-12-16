@@ -3,6 +3,7 @@ package com.dokandar.core.platform
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.content.FileProvider
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import com.dokandar.core.domain.repository.PhotoStore
@@ -34,6 +35,15 @@ class AndroidPhotoStore @Inject constructor(@ApplicationContext private val cont
     }
 
     override fun file(relativePath: String): String = File(context.filesDir, relativePath).absolutePath
+
+    override suspend fun cameraTarget(): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val dir = File(context.cacheDir, CAMERA_DIR).apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            val file = File(dir, "${UUID.randomUUID()}.jpg")
+            FileProvider.getUriForFile(context, authority(context), file).toString()
+        }.getOrNull()
+    }
 
     private fun decode(uri: String): Bitmap? {
         val resolver = context.contentResolver
@@ -68,10 +78,17 @@ class AndroidPhotoStore @Inject constructor(@ApplicationContext private val cont
         }
     }
 
-    private companion object {
-        const val DIR = "photos"
-        const val MAX_EDGE = 1280
-        const val SHRINK = 0.8f
-        val QUALITIES = listOf(80, 70, 60, 50)
+    companion object {
+        private const val DIR = "photos"
+
+        /** cacheDir/camera, listed in res/xml/dokandar_files.xml. */
+        private const val CAMERA_DIR = "camera"
+
+        /** The FileProvider declared in this module's manifest. */
+        fun authority(context: Context): String = "${context.packageName}.files"
+
+        private const val MAX_EDGE = 1280
+        private const val SHRINK = 0.8f
+        private val QUALITIES = listOf(80, 70, 60, 50)
     }
 }

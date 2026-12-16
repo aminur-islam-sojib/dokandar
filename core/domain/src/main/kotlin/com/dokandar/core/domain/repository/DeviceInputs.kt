@@ -22,4 +22,11 @@ interface PhotoStore {
 
     /** The absolute file path for a stored relative path, for showing the photo. */
     fun file(relativePath: String): String
+
+    /**
+     * A fresh content URI in the cache for the camera app to write into (TakePicture). The app
+     * needs no CAMERA permission this way. Pass the same URI to [import] once the picture is taken;
+     * older camera files are cleared on the next call. Null if the cache cannot be written.
+     */
+    suspend fun cameraTarget(): String?
 }

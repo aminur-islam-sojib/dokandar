@@ -107,4 +107,30 @@ class DeviceInputsTest {
         assertNull(AndroidPhotoStore(context).import(Uri.fromFile(notImage).toString()))
         assertNull(AndroidPhotoStore(context).import(Uri.fromFile(File(context.cacheDir, "missing.jpg")).toString()))
     }
+
+    @Test
+    fun cameraPictureGoesThroughTheFileProviderAndIsSavedUnder300Kb() = runBlocking {
+        val store = AndroidPhotoStore(context)
+        val first = checkNotNull(store.cameraTarget())
+        val target = checkNotNull(store.cameraTarget())
+        assertTrue(target, target.startsWith("content://${AndroidPhotoStore.authority(context)}/camera/"))
+        val cameraDir = File(context.cacheDir, "camera")
+        // Only the newest target is kept.
+        assertEquals(0, cameraDir.listFiles()!!.size)
+        assertTrue(first != target)
+
+        // Stand in for the camera app: write a large noisy picture to the URI it was handed.
+        val random = Random(11)
+        val shot = Bitmap.createBitmap(2400, 3200, Bitmap.Config.ARGB_8888)
+        shot.setPixels(IntArray(2400 * 3200) { random.nextInt() or (0xFF shl 24) }, 0, 2400, 0, 0, 2400, 3200)
+        context.contentResolver.openOutputStream(Uri.parse(target))!!.use {
+            shot.compress(Bitmap.CompressFormat.JPEG, 100, it)
+        }
+        assertEquals(1, cameraDir.listFiles()!!.size)
+
+        val relative = checkNotNull(store.import(target))
+        val saved = File(store.file(relative))
+        assertTrue("${saved.length()} bytes", saved.length() <= Limits.MAX_PHOTO_BYTES)
+        assertTrue(saved.path.startsWith(context.filesDir.path))
+    }
 }

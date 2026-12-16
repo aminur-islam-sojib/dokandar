@@ -93,9 +93,11 @@ abstract class PartyLedgerTestBase(theme: String) : AppTest(theme) {
         assertEquals(2, count("৳২০০"))
         shot("s06-sadiq-ledger")
 
-        // Not built yet: দিলাম opens S07 in M3.2.
+        // M3.2: দিলাম opens S07 for this party; a customer's পেলাম card has no "কেনা".
         compose.onNode(hasText("দিলাম") and hasClickAction()).performClick()
-        waitFor("এই অংশ পরের আপডেটে আসছে।")
+        waitFor("কাস্টমার · নতুন লেনদেন")
+        compose.onNodeWithText("সাদিক").assertIsDisplayed()
+        assertEquals(0, count("পেলাম / কেনা"))
     }
 }
 

@@ -107,6 +107,7 @@ private class FakePhotos : PhotoStore {
     var next: String? = "photos/a.jpg"
     override suspend fun import(uri: String): String? = next
     override fun file(relativePath: String): String = "/files/$relativePath"
+    override suspend fun cameraTarget(): String? = "content://test.files/camera/1.jpg"
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

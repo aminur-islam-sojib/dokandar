@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files the app hands to other apps through its FileProvider: camera captures for now;
+     receipts and statements join in M3.3 and M5. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

@@ -99,6 +99,7 @@ data class PartyLedgerActions(
 fun PartyLedgerRoute(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
+    onAddEntry: (partyId: String, focusGot: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PartyLedgerViewModel = hiltViewModel(),
 ) {
@@ -115,6 +116,8 @@ fun PartyLedgerRoute(
             actions = PartyLedgerActions(
                 onBack = onBack,
                 onEdit = { onEdit(viewModel.partyId) },
+                onGave = { onAddEntry(viewModel.partyId, false) },
+                onGot = { onAddEntry(viewModel.partyId, true) },
                 // ACTION_DIAL opens the dialler with the number filled in; it needs no permission.
                 onCall = { number ->
                     try {

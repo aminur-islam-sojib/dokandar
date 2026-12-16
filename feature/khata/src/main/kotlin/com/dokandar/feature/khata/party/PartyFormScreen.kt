@@ -28,18 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,14 +77,11 @@ import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.rules.InputError
 import com.dokandar.core.domain.rules.Limits
 import com.dokandar.feature.khata.R
-import kotlin.time.Instant
+import com.dokandar.feature.khata.common.PastDatePickerDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
 
 private val PhoneChars = InputTransformation {
     val bad = asCharSequence().any { !(it.isDigit() || it in "০১২৩৪৫৬৭৮৯+- ") }
@@ -314,7 +306,6 @@ private fun PhonebookButton(onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OpeningSection(state: PartyFormUiState, opening: TextFieldState, actions: PartyFormActions) {
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -373,30 +364,12 @@ private fun OpeningSection(state: PartyFormUiState, opening: TextFieldState, act
         }
     }
     if (picking) {
-        val todayMillis = state.today.utcMillis()
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.openingDate.utcMillis(),
-            selectableDates = object : SelectableDates {
-                // R-D1: never after today.
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
-
-                override fun isSelectableYear(year: Int) = year <= state.today.year
-            },
+        PastDatePickerDialog(
+            today = state.today,
+            selected = state.openingDate,
+            onPick = actions.onOpeningDateChange,
+            onDismiss = { picking = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { actions.onOpeningDateChange(it.utcDate()) }
-                    picking = false
-                }) { Text(stringResource(R.string.party_form_date_ok), color = Dk.colors.primary) }
-            },
-            dismissButton = {
-                TextButton(onClick = { picking = false }) {
-                    Text(stringResource(R.string.party_form_date_cancel), color = Dk.colors.primary)
-                }
-            },
-        ) { DatePicker(pickerState) }
     }
 }
 
@@ -453,10 +426,6 @@ private val InputError.message: Int
         InputError.AMOUNT_TOO_LARGE -> R.string.party_form_opening_too_large
         else -> R.string.party_form_opening_invalid
     }
-
-private fun LocalDate.utcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-
-private fun Long.utcDate(): LocalDate = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).date
 
 @Composable
 private fun FormPreview(dark: Boolean, editing: Boolean) = DokandarTheme(darkTheme = dark) {

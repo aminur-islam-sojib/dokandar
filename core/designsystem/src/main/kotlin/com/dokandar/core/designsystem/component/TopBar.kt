@@ -1,6 +1,7 @@
 package com.dokandar.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +27,8 @@ import com.dokandar.core.designsystem.theme.DokandarTheme
 
 /**
  * A 56dp bar with a back arrow (or a close cross, [navigationIcon]) and a title (S02, S05 …),
- * plus optional [actions] at the end. Sits below the status bar.
+ * plus optional [actions] at the end. A [subtitle] goes under the title in small muted text (S07).
+ * Sits below the status bar.
  */
 @Composable
 fun DkTopBar(
@@ -35,6 +37,7 @@ fun DkTopBar(
     backLabel: String,
     modifier: Modifier = Modifier,
     navigationIcon: ImageVector = DkIcons.Back,
+    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -49,16 +52,25 @@ fun DkTopBar(
         IconButton(onClick = onBackClick) {
             Icon(navigationIcon, contentDescription = backLabel, tint = Dk.colors.ink)
         }
-        Text(
-            title,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-            color = Dk.colors.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+                color = Dk.colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Dk.colors.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         actions()
     }
 }
