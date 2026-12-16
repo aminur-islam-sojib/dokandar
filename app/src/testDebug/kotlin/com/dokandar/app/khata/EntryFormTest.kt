@@ -77,7 +77,9 @@ abstract class EntryFormTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("বিবরণ (ঐচ্ছিক)").performTextInput("নগদ দিলাম")
 
         compose.onNodeWithText("সেভ করুন").performClick()
-        // Back on S06 (S08 receipt comes in M3.3) with the new line.
+        // S08 receipt (M3.3), then back to S06 with the new line.
+        waitFor("লেনদেন সেভ হয়েছে")
+        compose.onNodeWithText("খাতায় ফিরে যান").performClick()
         waitFor("তারিখ ও বিবরণ")
         compose.onNodeWithText("নগদ দিলাম").assertIsDisplayed()
         compose.onNodeWithText("আমি পাবো").assertIsDisplayed()

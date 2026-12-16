@@ -11,9 +11,11 @@ import com.dokandar.core.domain.model.BalanceSide
 import com.dokandar.core.domain.model.PartyLedger
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.useBanglaDigits
+import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PrivacyState
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.rules.reminderAmount
 import com.dokandar.core.domain.rules.sideOf
 import com.dokandar.core.domain.util.NowMillis
 import com.dokandar.feature.khata.navigation.PartyDetail
@@ -72,6 +74,11 @@ sealed interface PartyLedgerUiState {
         val totalGot: String,
         val bangla: Boolean,
         val amountsHidden: Boolean,
+        /** F09: what a তাগাদা asks for, in paisa; null unless the balance is পাবো. */
+        val reminderAmount: Long? = null,
+        val shopName: String = "",
+        /** bKash / Nagad number from the shop profile, for the reminder. */
+        val paymentNumber: String? = null,
     ) : PartyLedgerUiState
 }
 
@@ -82,6 +89,7 @@ class PartyLedgerViewModel @Inject constructor(
     parties: PartyRepository,
     settings: SettingsRepository,
     privacy: PrivacyState,
+    businesses: BusinessRepository,
     private val now: NowMillis,
 ) : ViewModel() {
     /** [PartyDetail.partyId]; read by key so plain JVM tests need no Bundle. */
@@ -91,8 +99,17 @@ class PartyLedgerViewModel @Inject constructor(
         parties.observeLedger(partyId),
         settings.settings.map { useBanglaDigits(it.language, it.digits) },
         privacy.hidden,
-    ) { ledger, bangla, hidden ->
-        if (ledger == null) PartyLedgerUiState.Gone else ledger.toUi(bangla, hidden)
+        businesses.observeActive(),
+    ) { ledger, bangla, hidden, shop ->
+        if (ledger == null) {
+            PartyLedgerUiState.Gone
+        } else {
+            ledger.toUi(bangla, hidden).copy(
+                reminderAmount = reminderAmount(ledger.balance),
+                shopName = shop?.name.orEmpty(),
+                paymentNumber = shop?.paymentNumber,
+            )
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PartyLedgerUiState.Loading)
 
     private fun PartyLedger.toUi(bangla: Boolean, hidden: Boolean): PartyLedgerUiState.Ready {

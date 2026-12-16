@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import com.dokandar.feature.khata.entry.EntryFormRoute
 import com.dokandar.feature.khata.party.PartyFormRoute
 import com.dokandar.feature.khata.party.PartyLedgerRoute
+import com.dokandar.feature.khata.receipt.EntrySavedRoute
 import kotlinx.serialization.Serializable
 
 /** S05. A null [partyId] adds a new party. */
@@ -23,10 +24,15 @@ data class PartyDetail(val partyId: String)
 @Serializable
 data class AddEditEntry(val partyId: String, val focusGot: Boolean = false, val txnId: String? = null)
 
+/** S08 for a just-saved entry. */
+@Serializable
+data class EntrySaved(val txnId: String)
+
 /**
- * S05, S06 and S07. A new party opens its S06 in place of the form (US-02); an edit goes back to
+ * S05, S06, S07 and S08. A new party opens its S06 in place of the form (US-02); an edit goes back to
  * where it came from. The duplicate-phone warning opens the other party's S06. S06's দিলাম and
- * পেলাম open S07; saving goes back to S06 until the receipt (S08) arrives in M3.3.
+ * পেলাম open S07; saving opens S08 in its place, so S08's close goes back to S06. S08's
+ * "ফোন নম্বর যোগ করুন" opens the party form, which comes back to S08.
  */
 fun NavGraphBuilder.partyScreens(navController: NavHostController) {
     composable<AddEditParty> { entry ->
@@ -55,7 +61,17 @@ fun NavGraphBuilder.partyScreens(navController: NavHostController) {
     composable<AddEditEntry> {
         EntryFormRoute(
             onClose = navController::popBackStack,
-            onFinish = { navController.popBackStack() },
+            onFinish = { id ->
+                navController.navigate(EntrySaved(id)) {
+                    popUpTo<AddEditEntry> { inclusive = true }
+                }
+            },
+        )
+    }
+    composable<EntrySaved> {
+        EntrySavedRoute(
+            onClose = navController::popBackStack,
+            onAddPhone = { navController.navigate(AddEditParty(it)) },
         )
     }
 }

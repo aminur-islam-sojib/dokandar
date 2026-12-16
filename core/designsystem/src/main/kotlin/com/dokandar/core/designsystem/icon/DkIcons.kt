@@ -68,6 +68,14 @@ object DkIcons {
     val ArrowRight by lazy { icon("ArrowRight", "M5 12h14M13 6l6 6-6 6", stroke = 2f) }
     val Backspace by lazy { icon("Backspace", "M9 5h11v14H9l-6-7zM12 9l6 6M18 9l-6 6") }
     val Image by lazy { icon("Image", "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01") }
+    val Sms by lazy { icon("Sms", "M4 5h16v11H9l-5 4zM8 10h8") }
+    val Share by lazy {
+        icon(
+            "Share",
+            "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" +
+                " M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+        )
+    }
     val Warning by lazy { icon("Warning", "M12 3l10 18H2zM12 10v5M12 18v.5") }
 
     private fun icon(name: String, path: String, stroke: Float = 1.9f): ImageVector = ImageVector.Builder(

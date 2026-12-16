@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,7 +71,11 @@ import com.dokandar.core.designsystem.theme.Spacing
 import com.dokandar.core.domain.format.RelativeTime
 import com.dokandar.core.domain.model.BalanceSide
 import com.dokandar.core.domain.model.PartyType
+import com.dokandar.core.domain.rules.smsNumber
+import com.dokandar.core.domain.rules.whatsAppNumber
 import com.dokandar.feature.khata.R
+import com.dokandar.feature.khata.share.ShareIntents
+import com.dokandar.feature.khata.share.reminderMessage
 import com.dokandar.feature.khata.ui.relativeText
 import kotlinx.coroutines.launch
 
@@ -92,7 +97,7 @@ data class PartyLedgerActions(
 )
 
 /**
- * S06 route. দিলাম / পেলাম (S07, M3.2), WhatsApp and তাগাদা (M3.3), statement and delete (M3.4)
+ * S06 route. দিলাম / পেলাম open S07 (M3.2); WhatsApp and তাগাদা (M3.3); statement and delete (M3.4)
  * show a "next update" note until those screens exist.
  */
 @Composable
@@ -109,6 +114,14 @@ fun PartyLedgerRoute(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val nextStep = stringResource(R.string.khata_next_step)
+    val noWhatsApp = stringResource(R.string.share_no_whatsapp)
+    val noApp = stringResource(R.string.share_no_app)
+    val shareTitle = stringResource(R.string.tagada_title)
+    var tagada by rememberSaveable { mutableStateOf(false) }
+    val ready = state as? PartyLedgerUiState.Ready
+    fun say(text: String) {
+        scope.launch { snackbar.showSnackbar(text) }
+    }
     LaunchedEffect(state) { if (state is PartyLedgerUiState.Gone) back() }
     Box(modifier.fillMaxSize()) {
         PartyLedgerScreen(
@@ -126,9 +139,42 @@ fun PartyLedgerRoute(
                         scope.launch { snackbar.showSnackbar(nextStep) }
                     }
                 },
-                onNotReady = { scope.launch { snackbar.showSnackbar(nextStep) } },
+                // WhatsApp opens a chat with the party; with no phone it asks for one first.
+                onWhatsApp = {
+                    val number = whatsAppNumber(ready?.dialNumber)
+                    when {
+                        number == null -> onEdit(viewModel.partyId)
+                        !ShareIntents.whatsApp(context, number, null) -> say(noWhatsApp)
+                    }
+                },
+                onTagada = { tagada = true },
+                onNotReady = { say(nextStep) },
             ),
         )
+        val amount = ready?.reminderAmount
+        if (tagada && ready != null && amount != null) {
+            TagadaDialog(
+                message = reminderMessage(
+                    LocalResources.current,
+                    name = ready.name,
+                    shop = ready.shopName,
+                    amount = amount,
+                    paymentNumber = ready.paymentNumber,
+                    bangla = ready.bangla,
+                ),
+                onWhatsApp = { text ->
+                    tagada = false
+                    val sent = ShareIntents.whatsApp(context, whatsAppNumber(ready.dialNumber), text) ||
+                        ShareIntents.shareText(context, text, shareTitle)
+                    if (!sent) say(noApp)
+                },
+                onSms = { text ->
+                    tagada = false
+                    if (!ShareIntents.sms(context, smsNumber(ready.dialNumber), text)) say(noApp)
+                },
+                onDismiss = { tagada = false },
+            )
+        }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
     }
 }

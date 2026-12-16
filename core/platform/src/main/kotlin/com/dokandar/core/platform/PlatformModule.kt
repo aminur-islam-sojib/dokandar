@@ -3,6 +3,7 @@ package com.dokandar.core.platform
 import com.dokandar.core.domain.repository.ContactReader
 import com.dokandar.core.domain.repository.LanguageController
 import com.dokandar.core.domain.repository.PhotoStore
+import com.dokandar.core.domain.repository.ReceiptImages
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,4 +29,7 @@ abstract class DeviceInputModule {
 
     @Binds
     internal abstract fun photos(impl: AndroidPhotoStore): PhotoStore
+
+    @Binds
+    internal abstract fun receipts(impl: AndroidReceiptImages): ReceiptImages
 }

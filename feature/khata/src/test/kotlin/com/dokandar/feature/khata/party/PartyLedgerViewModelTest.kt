@@ -5,6 +5,7 @@ import com.dokandar.core.domain.format.RelativeTime
 import com.dokandar.core.domain.model.AppLanguage
 import com.dokandar.core.domain.model.AppSettings
 import com.dokandar.core.domain.model.BalanceSide
+import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.model.DigitsMode
 import com.dokandar.core.domain.model.HomeTotals
 import com.dokandar.core.domain.model.Party
@@ -14,6 +15,7 @@ import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
+import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.SettingsRepository
@@ -77,11 +79,20 @@ private class LedgerSettings : SettingsRepository {
     override suspend fun pin(): PinHash? = null
 }
 
+private class LedgerBusinesses : BusinessRepository {
+    val shop = MutableStateFlow<Business?>(Business("demo", "সজীব স্টোর", paymentNumber = "01000000000"))
+    override fun observeActive(): Flow<Business?> = shop
+    override suspend fun active(): Business? = shop.value
+    override suspend fun create(name: String, phone: String?, id: String?): String = error("unused")
+    override suspend fun update(business: Business) = Unit
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class PartyLedgerViewModelTest {
     private val parties = LedgerParties()
     private val settings = LedgerSettings()
     private val privacy = InMemoryPrivacyState()
+    private val businesses = LedgerBusinesses()
 
     @Before
     fun main() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -90,7 +101,13 @@ class PartyLedgerViewModelTest {
     fun reset() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(): PartyLedgerViewModel {
-        val vm = PartyLedgerViewModel(SavedStateHandle(mapOf("partyId" to "pran")), parties, settings, privacy) { NOW }
+        val vm = PartyLedgerViewModel(
+            SavedStateHandle(mapOf("partyId" to "pran")),
+            parties,
+            settings,
+            privacy,
+            businesses,
+        ) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm
     }
@@ -178,5 +195,22 @@ class PartyLedgerViewModelTest {
         val vm = viewModel()
         parties.ledger.value = null
         assertEquals(PartyLedgerUiState.Gone, vm.state.value)
+    }
+
+    @Test
+    fun tagadaAmountOnlyWhenTheyOweUs() = runTest {
+        // প্রাণ: we দেবো ৳300, so no reminder.
+        parties.ledger.value = pran(txns = arrayOf(entry))
+        val vm = viewModel()
+        assertNull(vm.ready().reminderAmount)
+        assertEquals("সজীব স্টোর", vm.ready().shopName)
+        assertEquals("01000000000", vm.ready().paymentNumber)
+        // After a ৳500 দিলাম they owe us ৳200.
+        parties.ledger.value =
+            pran(txns = arrayOf(entry, entry.copy(id = "t2", gave = 50_000, got = 0, createdAt = NOW)))
+        assertEquals(20_000L, vm.ready().reminderAmount)
+        businesses.shop.value = null
+        assertEquals("", vm.ready().shopName)
+        assertNull(vm.ready().paymentNumber)
     }
 }

@@ -37,6 +37,7 @@ fun DkTextField(
     imeAction: ImeAction = ImeAction.Next,
     inputTransformation: InputTransformation? = null,
     onKeyboardAction: (() -> Unit)? = null,
+    multiLine: Boolean = false,
 ) {
     val limit = maxLength?.let { InputTransformation.maxLength(it) }
     val transformation = when {
@@ -51,7 +52,7 @@ fun DkTextField(
         placeholder = placeholder?.let { { Text(it) } },
         supportingText = (error ?: supporting)?.let { { Text(it) } },
         isError = error != null,
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = if (multiLine) TextFieldLineLimits.MultiLine(3, 8) else TextFieldLineLimits.SingleLine,
         inputTransformation = transformation,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         onKeyboardAction = onKeyboardAction?.let { action -> { action() } },

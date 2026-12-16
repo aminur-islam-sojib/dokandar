@@ -11,6 +11,10 @@ android {
 
 dependencies {
     implementation(project(":core:domain"))
+    // Receipt images use the Hind Siliguri fonts and the light palette.
+    implementation(project(":core:designsystem"))
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     testImplementation(libs.kotlinx.coroutines.test)

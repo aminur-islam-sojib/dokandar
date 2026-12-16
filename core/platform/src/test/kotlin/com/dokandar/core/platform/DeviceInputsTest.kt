@@ -8,8 +8,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.dokandar.core.domain.repository.PickedContact
+import com.dokandar.core.domain.repository.ReceiptCard
+import com.dokandar.core.domain.repository.ReceiptRow
+import com.dokandar.core.domain.repository.ReceiptTone
 import com.dokandar.core.domain.rules.Limits
 import java.io.File
 import kotlin.random.Random
@@ -17,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -55,6 +60,16 @@ class FakePickedRowProvider : ContentProvider() {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeviceInputsTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    /**
+     * FileProvider caches its paths per authority in a static map; Robolectric gives every test a
+     * new data directory, so a path cached by an earlier test would point at the wrong cacheDir.
+     */
+    @Before
+    fun clearFileProviderCache() {
+        val cache = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+        (cache.get(null) as MutableMap<*, *>).clear()
+    }
 
     @Test
     fun contactReaderReadsNameAndNumberFromThePickedRow() = runBlocking {
@@ -132,5 +147,39 @@ class DeviceInputsTest {
         val saved = File(store.file(relative))
         assertTrue("${saved.length()} bytes", saved.length() <= Limits.MAX_PHOTO_BYTES)
         assertTrue(saved.path.startsWith(context.filesDir.path))
+    }
+
+    @Test
+    fun receiptImageIsAWidePngSharedThroughTheFileProvider() = runBlocking {
+        val card = ReceiptCard(
+            shopName = "সজীব স্টোর",
+            shopPhone = "০১০০০-০০০০০০",
+            tag = "রসিদ",
+            subtitle = "প্রাণ · ১৬ ডিসেম্বর, বিকাল ৪:১০",
+            rows = listOf(
+                ReceiptRow("আগের ব্যালেন্স", "দেবো ৳৩০০", ReceiptTone.GOT),
+                ReceiptRow("দিলাম", "৳৬০০", ReceiptTone.GAVE),
+                ReceiptRow("পেলাম", "৳০"),
+                ReceiptRow("বিবরণ", "মাল কেনা, জুস ও বিস্কুট; ক্ষ স্ট ন্ত"),
+            ),
+            totalLabel = "বর্তমান ব্যালেন্স",
+            totalValue = "পাবো ৳৩০০",
+            totalTone = ReceiptTone.GAVE,
+            footer = "দোকানদার অ্যাপে তৈরি · একদম ফ্রি",
+        )
+        val images = AndroidReceiptImages(context)
+        checkNotNull(images.render(card))
+        val uri = checkNotNull(images.render(card))
+        assertTrue(uri, uri.startsWith("content://${AndroidPhotoStore.authority(context)}/receipts/"))
+        // Only the newest image is kept.
+        val files = File(context.cacheDir, "receipts").listFiles()!!
+        assertEquals(1, files.size)
+        val png = context.contentResolver.openInputStream(Uri.parse(uri))!!.use { BitmapFactory.decodeStream(it) }
+        assertEquals(1080, png.width)
+        assertTrue("height ${png.height}", png.height in 700..2000)
+        // White paper, whatever the theme.
+        assertEquals(0xFFFFFFFF.toInt(), png.getPixel(30, png.height / 2))
+        files[0].copyTo(File("build/receipt-sample.png"), overwrite = true)
+        Unit
     }
 }

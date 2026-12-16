@@ -30,3 +30,38 @@ interface PhotoStore {
      */
     suspend fun cameraTarget(): String?
 }
+
+/** How a receipt card value is coloured: দিলাম / পাবো in the gave colour, পেলাম / দেবো in the got colour. */
+enum class ReceiptTone { PLAIN, GAVE, GOT, MUTED }
+
+/** One label / value line. [strong] values are semibold; a note is not. */
+data class ReceiptRow(
+    val label: String,
+    val value: String,
+    val tone: ReceiptTone = ReceiptTone.PLAIN,
+    val strong: Boolean = true,
+)
+
+/**
+ * S08's receipt card as already-formatted text, for drawing as an image (US-06 অন্যান্য). Always
+ * drawn on white paper, whatever the app theme.
+ */
+data class ReceiptCard(
+    val shopName: String,
+    val shopPhone: String?,
+    /** The small "রসিদ" tag. */
+    val tag: String,
+    /** "প্রাণ · ১৫ ডিসেম্বর, বিকাল ৪:১০". */
+    val subtitle: String,
+    val rows: List<ReceiptRow>,
+    val totalLabel: String,
+    val totalValue: String,
+    val totalTone: ReceiptTone,
+    val footer: String,
+)
+
+/** Tech spec §Sharing: draws [ReceiptCard] into a PNG under cacheDir/receipts. */
+interface ReceiptImages {
+    /** A content URI another app can read, or null if the image could not be made. */
+    suspend fun render(card: ReceiptCard): String?
+}
