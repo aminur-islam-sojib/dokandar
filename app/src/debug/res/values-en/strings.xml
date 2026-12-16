@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_title">Demo data</string>
+    <string name="debug_active_shop">Open shop: %1$s</string>
+    <string name="debug_no_shop">No shop yet</string>
+    <string name="debug_total_pabo">To get</string>
+    <string name="debug_total_debo">To give</string>
+    <string name="debug_seed_demo">Add the report\'s demo data</string>
+    <string name="debug_seed_demo_hint">Sojib Store: Pran (to give ৳300), Sadiq (to get ৳300), the 15 December cashbox, rice 10 bags (৳600).</string>
+    <string name="debug_seed_stress">Add stress data</string>
+    <string name="debug_seed_stress_hint">1,000 parties, 10,000 entries and 200 products in a separate shop, for speed checks.</string>
+    <string name="debug_running">Adding…</string>
+    <string name="debug_failed">Failed: %1$s</string>
+    <string name="debug_already_there">Already added; that shop is open now.</string>
+    <string name="debug_millis">%1$s ms</string>
+    <string name="debug_back">Back</string>
+    <plurals name="debug_parties">
+        <item quantity="one">%1$s party</item>
+        <item quantity="other">%1$s parties</item>
+    </plurals>
+    <plurals name="debug_entries">
+        <item quantity="one">%1$s entry</item>
+        <item quantity="other">%1$s entries</item>
+    </plurals>
+    <plurals name="debug_products">
+        <item quantity="one">%1$s product</item>
+        <item quantity="other">%1$s products</item>
+    </plurals>
+</resources>

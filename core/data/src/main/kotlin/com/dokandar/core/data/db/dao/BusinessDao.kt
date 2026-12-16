@@ -7,11 +7,14 @@ import androidx.room.Update
 import com.dokandar.core.data.db.entity.BusinessEntity
 import kotlinx.coroutines.flow.Flow
 
-/** The repository over this arrives with M1.3 (settings and onboarding). */
 @Dao
 interface BusinessDao {
-    @Query("SELECT * FROM businesses ORDER BY createdAt LIMIT 1")
-    fun observeFirst(): Flow<BusinessEntity?>
+    /** The shop with [id], or the first one made when [id] is null or gone. */
+    @Query("SELECT * FROM businesses ORDER BY (id = :id) DESC, createdAt LIMIT 1")
+    fun observePreferred(id: String?): Flow<BusinessEntity?>
+
+    @Query("SELECT * FROM businesses ORDER BY (id = :id) DESC, createdAt LIMIT 1")
+    suspend fun preferred(id: String?): BusinessEntity?
 
     @Query("SELECT * FROM businesses WHERE id = :id")
     suspend fun get(id: String): BusinessEntity?

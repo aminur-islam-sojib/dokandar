@@ -76,6 +76,10 @@ FROM moves""",
     @Insert
     suspend fun insert(entry: CashEntryEntity)
 
+    /** Seed data only. */
+    @Insert
+    suspend fun insertAll(entries: List<CashEntryEntity>)
+
     @Update
     suspend fun update(entry: CashEntryEntity)
 }

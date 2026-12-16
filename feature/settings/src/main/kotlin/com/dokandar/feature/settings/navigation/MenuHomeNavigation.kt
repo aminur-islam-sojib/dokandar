@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object MenuHome
 
-fun NavGraphBuilder.menuHome() {
-    composable<MenuHome> { MenuHomeScreen() }
+/** [onDebugClick] is non-null only in debug builds. */
+fun NavGraphBuilder.menuHome(onDebugClick: (() -> Unit)? = null) {
+    composable<MenuHome> { MenuHomeScreen(onDebugClick = onDebugClick) }
 }

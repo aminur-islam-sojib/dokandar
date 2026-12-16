@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the seed-data screen. -->
+<resources>
+    <string name="debug_title">ডেমো ডাটা</string>
+    <string name="debug_active_shop">এখন খোলা দোকান: %1$s</string>
+    <string name="debug_no_shop">কোনো দোকান নেই</string>
+    <string name="debug_total_pabo">মোট পাবো</string>
+    <string name="debug_total_debo">মোট দেবো</string>
+    <string name="debug_seed_demo">রিপোর্টের ডেমো ডাটা যোগ করুন</string>
+    <string name="debug_seed_demo_hint">সজীব স্টোর: প্রাণ (দেবো ৳৩০০), সাদিক (পাবো ৳৩০০), ১৫ ডিসেম্বরের ক্যাশবক্স, চাল ১০ বস্তা (৳৬০০)।</string>
+    <string name="debug_seed_stress">স্ট্রেস ডাটা যোগ করুন</string>
+    <string name="debug_seed_stress_hint">আলাদা দোকানে ১,০০০ পার্টি, ১০,০০০ লেনদেন, ২০০ পণ্য। গতি পরীক্ষার জন্য।</string>
+    <string name="debug_running">যোগ হচ্ছে…</string>
+    <string name="debug_failed">হয়নি: %1$s</string>
+    <string name="debug_already_there">আগেই যোগ করা আছে; সেই দোকান খোলা হলো।</string>
+    <string name="debug_millis">%1$s ms</string>
+    <string name="debug_back">ফিরে যান</string>
+    <plurals name="debug_parties">
+        <item quantity="one">%1$s পার্টি</item>
+        <item quantity="other">%1$s পার্টি</item>
+    </plurals>
+    <plurals name="debug_entries">
+        <item quantity="one">%1$s লেনদেন</item>
+        <item quantity="other">%1$s লেনদেন</item>
+    </plurals>
+    <plurals name="debug_products">
+        <item quantity="one">%1$s পণ্য</item>
+        <item quantity="other">%1$s পণ্য</item>
+    </plurals>
+</resources>

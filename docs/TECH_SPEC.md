@@ -646,7 +646,7 @@ The rules carry the risk, so they carry most of the tests: every R-… rule has 
 | Screens (optional) | Roborazzi screenshot tests | S04, S06, S10, S13 in light and dark, Bangla and English | When the design changes |
 | Manual | A checklist per milestone | 2 GB phone, font scale 130%, dark mode, airplane mode, API 24 and latest emulators | End of each milestone |
 
-**Seed data.** The debug build has a "ডেমো ডাটা" menu that inserts the report's examples: Sojib Store, supplier Pran (দেবো ৳300), customer Sadiq, rice at 10 বস্তা worth ৳600, and the 15 Dec cashbox. A second button inserts a stress set (1,000 parties, 10,000 entries, 200 products) for performance checks. Neither ships in release builds.
+**Seed data.** The debug build has a "ডেমো ডাটা" menu that inserts the report's examples: Sojib Store, supplier Pran (দেবো ৳300), customer Sadiq, rice at 10 বস্তা worth ৳600, and the 15 Dec cashbox. A second button inserts a stress set (1,000 parties, 10,000 entries, 200 products) for performance checks. Neither ships in release builds: the seeder lives in `core/data/src/debug` and the screen in `app/src/debug` (reached from a button on the মেন্যু tab), with empty stand-ins in `app/src/release`. Each set gets its own shop with a fixed ID (`demo`, `stress`), so pressing a button again only makes that shop active. In the demo set, Sadiq's পেলাম ৳200 is dated 16 Dec, so the 15 Dec cashbox stays exactly as in the report (decided in M1.3). Stress phone numbers use the unallocated 0100 prefix.
 
 ## Tooling and CI
 

@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.dokandar.app.debug.DEBUG_TOOLS
+import com.dokandar.app.debug.debugDestinations
+import com.dokandar.app.debug.openDebugMenu
 import com.dokandar.feature.cashbox.navigation.cashboxHome
 import com.dokandar.feature.khata.navigation.KhataHome
 import com.dokandar.feature.khata.navigation.khataHome
@@ -16,6 +19,7 @@ fun DokandarNavHost(navController: NavHostController, modifier: Modifier = Modif
         khataHome()
         cashboxHome()
         stockHome()
-        menuHome()
+        menuHome(onDebugClick = if (DEBUG_TOOLS) navController::openDebugMenu else null)
+        debugDestinations(onBack = navController::popBackStack)
     }
 }

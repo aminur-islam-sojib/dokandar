@@ -37,6 +37,10 @@ FROM party_balances WHERE businessId = :businessId""",
     @Insert
     suspend fun insertParty(party: PartyEntity)
 
+    /** Seed data only. */
+    @Insert
+    suspend fun insertParties(parties: List<PartyEntity>)
+
     @Update
     suspend fun updateParty(party: PartyEntity)
 
@@ -56,6 +60,9 @@ FROM party_balances WHERE businessId = :businessId""",
 
     @Insert
     suspend fun insertTxn(txn: PartyTxnEntity)
+
+    @Insert
+    suspend fun insertTxns(txns: List<PartyTxnEntity>)
 
     @Update
     suspend fun updateTxn(txn: PartyTxnEntity)

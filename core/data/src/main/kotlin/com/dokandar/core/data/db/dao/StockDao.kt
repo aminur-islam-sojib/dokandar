@@ -30,11 +30,18 @@ interface StockDao {
     @Insert
     suspend fun insertProduct(product: ProductEntity)
 
+    /** Seed data only. */
+    @Insert
+    suspend fun insertProducts(products: List<ProductEntity>)
+
     @Update
     suspend fun updateProduct(product: ProductEntity)
 
     @Query("SELECT * FROM units WHERE businessId = :businessId ORDER BY builtIn DESC, sortOrder, name")
     fun observeUnits(businessId: String): Flow<List<UnitEntity>>
+
+    @Query("SELECT * FROM units WHERE businessId = :businessId ORDER BY builtIn DESC, sortOrder, name")
+    suspend fun unitsOnce(businessId: String): List<UnitEntity>
 
     /** Ignores a name the business already has (unique index on businessId, name). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -67,6 +74,9 @@ interface StockDao {
 
     @Insert
     suspend fun insertMove(move: StockMoveEntity)
+
+    @Insert
+    suspend fun insertMoves(moves: List<StockMoveEntity>)
 
     @Update
     suspend fun updateMove(move: StockMoveEntity)
