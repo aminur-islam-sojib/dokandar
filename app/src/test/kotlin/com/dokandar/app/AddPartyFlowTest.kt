@@ -77,11 +77,11 @@ abstract class AddPartyFlowBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("সেভ করুন").assertIsEnabled().performClick()
 
         // Saving opens S06 for the new party.
-        waitFor("শুরু")
-        compose.onNodeWithText("শুরু").assertIsDisplayed()
-        compose.onNodeWithText("পাবো").assertIsDisplayed()
-        compose.onNodeWithText("৳৫০০").assertIsDisplayed()
+        waitFor("শুরু · পূর্বের বাকি")
+        compose.onNodeWithText("আমি পাবো").assertIsDisplayed()
         compose.onNodeWithText("পাবো ৳৫০০").assertIsDisplayed()
+        // Header, the দিলাম cell of the শুরু line, and the দিলাম total.
+        assertTrue(count("৳৫০০") >= 3)
         shot("s06-new-party-ledger")
 
         // Back goes to the list (the form is gone from the back stack), now with সাদিক.
@@ -124,8 +124,9 @@ abstract class AddPartyFlowBase(theme: String) : AppTest(theme) {
         )
         waitFor("সাদিক")
         compose.onNodeWithText("সাদিক").performClick()
-        waitFor("শুরু")
-        compose.onNodeWithContentDescription("এডিট করুন").performClick()
+        waitFor("শুরু · পূর্বের বাকি")
+        compose.onNodeWithContentDescription("আরও অপশন").performClick()
+        compose.onNodeWithText("এডিট").performClick()
 
         waitFor("পার্টির তথ্য বদলান")
         assertTrue(count("ফোনবুক থেকে যোগ করি") == 0)
@@ -137,8 +138,7 @@ abstract class AddPartyFlowBase(theme: String) : AppTest(theme) {
         // Back on S06 with the new name and side.
         waitFor("দেবো ৳৫০০")
         compose.onNodeWithText("সাদিক মিয়া").assertIsDisplayed()
-        compose.onNodeWithText("দেবো").assertIsDisplayed()
-        compose.onNodeWithText("দেবো ৳৫০০").assertIsDisplayed()
+        compose.onNodeWithText("আমি দেবো").assertIsDisplayed()
     }
 }
 

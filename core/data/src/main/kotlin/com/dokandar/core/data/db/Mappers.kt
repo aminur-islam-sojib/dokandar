@@ -42,6 +42,8 @@ internal fun PartyTxnEntity.toDomain() = PartyTxn(
     entryDate = entryDate.toDate(),
     createdAt = createdAt,
     note = note,
+    photoPath = photoPath,
+    edited = updatedAt > createdAt,
 )
 
 internal fun CashEntryEntity.toDomain() = CashEntry(

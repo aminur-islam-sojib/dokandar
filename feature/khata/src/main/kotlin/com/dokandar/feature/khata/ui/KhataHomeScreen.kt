@@ -362,7 +362,7 @@ private fun PartyRow(
 }
 
 @Composable
-private fun relativeText(time: RelativeTime, bangla: Boolean): String {
+internal fun relativeText(time: RelativeTime, bangla: Boolean): String {
     fun n(value: Long) = BnFormat.digits("$value", bangla)
     return when (time) {
         RelativeTime.JustNow -> stringResource(R.string.time_just_now)

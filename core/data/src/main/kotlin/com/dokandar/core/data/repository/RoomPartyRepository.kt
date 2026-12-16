@@ -124,7 +124,7 @@ internal class RoomPartyRepository @Inject constructor(
                 gaveAmount = txn.gave,
                 gotAmount = txn.got,
                 note = txn.note,
-                photoPath = null,
+                photoPath = txn.photoPath,
                 entryDate = txn.entryDate.toDb(),
                 createdAt = at,
                 updatedAt = at,
@@ -144,6 +144,7 @@ internal class RoomPartyRepository @Inject constructor(
                 gotAmount = txn.got,
                 entryDate = txn.entryDate.toDb(),
                 note = txn.note,
+                photoPath = txn.photoPath,
                 updatedAt = at,
             ),
         )

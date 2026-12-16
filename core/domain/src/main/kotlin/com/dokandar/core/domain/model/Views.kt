@@ -17,6 +17,18 @@ data class PartyLedger(val party: Party, val rows: List<LedgerRow>) {
     val balance: Long get() = rows.lastOrNull()?.balanceAfter ?: party.openingAmount
     val totalGave: Long get() = rows.sumOf { it.txn.gave }
     val totalGot: Long get() = rows.sumOf { it.txn.got }
+
+    /**
+     * S06 footer, দিলাম column: entries plus a পাবো opening, which the শুরু line shows on that side.
+     * [gotColumn] − [gaveColumn] is always [balance].
+     */
+    val gaveColumn: Long get() = totalGave + maxOf(0L, -party.openingAmount)
+
+    /** S06 footer, পেলাম column: entries plus a দেবো opening. */
+    val gotColumn: Long get() = totalGot + maxOf(0L, party.openingAmount)
+
+    /** Epoch millis of the newest saved entry (by creation), for "শেষ লেনদেন"; null with no entries. */
+    val lastEntryAt: Long? get() = rows.maxOfOrNull { it.txn.createdAt }
 }
 
 /** A built-in (কেজি, পিস, বস্তা …) or custom unit. */

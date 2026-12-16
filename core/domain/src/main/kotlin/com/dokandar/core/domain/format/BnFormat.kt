@@ -87,6 +87,37 @@ object BnFormat {
         return digits("${d.day}", bangla) + " " + month
     }
 
+    /**
+     * S06 entry time: "সকাল ১১:০০", "দুপুর ১:০৫", "বিকাল ৪:১০", "সন্ধ্যা ৬:৩০", "রাত ৯:১৫"
+     * (12-hour clock with the part of the day), or "11:00 am" / "4:10 pm" in English.
+     */
+    fun time(hour: Int, minute: Int, bangla: Boolean = true): String {
+        require(hour in 0..23 && minute in 0..59) { "Not a time of day: $hour:$minute" }
+        val h12 = if (hour % 12 == 0) 12 else hour % 12
+        val clock = "$h12:" + minute.toString().padStart(2, '0')
+        if (!bangla) return clock + if (hour < 12) " am" else " pm"
+        val part = when (hour) {
+            in 5..11 -> "সকাল"
+            in 12..14 -> "দুপুর"
+            in 15..17 -> "বিকাল"
+            in 18..19 -> "সন্ধ্যা"
+            else -> "রাত"
+        }
+        return part + " " + digits(clock, true)
+    }
+
+    /** 01711000000 → "০১৭১১-০০০০০০"; anything that is not 11 digits is shown as saved. */
+    fun phone(phone: String, bangla: Boolean = true): String = digits(
+        if (phone.length == 11 &&
+            phone.all { it in '0'..'9' }
+        ) {
+            phone.take(5) + "-" + phone.drop(5)
+        } else {
+            phone
+        },
+        bangla,
+    )
+
     /** 2026-12-15 → "১৫ ডিসে" for list rows, without the year. */
     fun shortDate(d: LocalDate, bangla: Boolean = true): String {
         val i = d.month.number - 1

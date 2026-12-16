@@ -76,13 +76,26 @@
     <string name="party_form_date_ok">ঠিক আছে</string>
     <string name="party_form_date_cancel">বাতিল</string>
     <string name="ledger_back">পেছনে যান</string>
-    <string name="ledger_edit">এডিট করুন</string>
+    <string name="ledger_more">আরও অপশন</string>
+    <string name="ledger_menu_statement">স্টেটমেন্ট</string>
+    <string name="ledger_edit">এডিট</string>
+    <string name="ledger_menu_delete">ডিলিট</string>
     <string name="ledger_balance_pabo">আমি পাবো</string>
     <string name="ledger_balance_debo">আমি দেবো</string>
-    <string name="ledger_opening">শুরু</string>
-    <string name="ledger_opening_note">পূর্বের বাকি (জের)</string>
+    <string name="ledger_last_entry">শেষ লেনদেন\n%1$s</string>
+    <string name="ledger_call">কল</string>
+    <string name="ledger_whatsapp">WhatsApp</string>
+    <string name="ledger_tagada">তাগাদা</string>
+    <string name="ledger_tagada_hint">তাগাদা শুধু তখনই, যখন আপনি টাকা পাবেন।</string>
+    <string name="ledger_col_details">তারিখ ও বিবরণ</string>
     <string name="ledger_gave">দিলাম</string>
     <string name="ledger_got">পেলাম</string>
-    <string name="ledger_after">%1$s %2$s</string>
-    <string name="ledger_no_entries">এখনো কোনো লেনদেন নেই। দিলাম আর পেলাম বোতাম পরের আপডেটে আসছে।</string>
+    <string name="ledger_total">মোট</string>
+    <string name="ledger_opening">শুরু · পূর্বের বাকি</string>
+    <string name="ledger_edited">এডিট করা</string>
+    <string name="ledger_photo">ছবি আছে</string>
+    <string name="ledger_date_time">%1$s · %2$s</string>
+    <string name="ledger_tag">%1$s %2$s</string>
+    <string name="ledger_no_entries">এখনো কোনো লেনদেন নেই। দিলাম বা পেলাম চাপুন।</string>
+    <string name="ledger_none" translatable="false">–</string>
 </resources>

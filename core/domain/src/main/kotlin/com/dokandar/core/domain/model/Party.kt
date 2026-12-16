@@ -42,6 +42,10 @@ data class PartyTxn(
     /** Epoch millis; breaks ties between entries on the same date (R-P4). */
     val createdAt: Long,
     val note: String? = null,
+    /** Relative to filesDir (tech spec §Photos). */
+    val photoPath: String? = null,
+    /** True once the entry was changed after saving (S06 shows "এডিট করা"). Set by the repository. */
+    val edited: Boolean = false,
 )
 
 /** A ledger line with the running balance after it (R-P4). */

@@ -57,3 +57,27 @@ class BnFormatTest {
         assertEquals("3 Jul", BnFormat.shortDate(LocalDate(2026, 7, 3), bangla = false))
     }
 }
+
+class BnFormatTimeAndPhoneTest {
+    @Test
+    fun partsOfTheDay() {
+        assertEquals("সকাল ১১:০০", BnFormat.time(11, 0))
+        assertEquals("দুপুর ১২:০৫", BnFormat.time(12, 5))
+        assertEquals("বিকাল ৪:১০", BnFormat.time(16, 10))
+        assertEquals("সন্ধ্যা ৬:৩০", BnFormat.time(18, 30))
+        assertEquals("রাত ৯:১৫", BnFormat.time(21, 15))
+        assertEquals("রাত ১২:০০", BnFormat.time(0, 0))
+        assertEquals("রাত ৪:৫৯", BnFormat.time(4, 59))
+        assertEquals("সকাল ৫:০০", BnFormat.time(5, 0))
+        assertEquals("4:10 pm", BnFormat.time(16, 10, bangla = false))
+        assertEquals("12:00 am", BnFormat.time(0, 0, bangla = false))
+        assertEquals("12:30 pm", BnFormat.time(12, 30, bangla = false))
+    }
+
+    @Test
+    fun phoneGroups() {
+        assertEquals("০১৭১১-০০০০০০", BnFormat.phone("01711000000"))
+        assertEquals("01711-000000", BnFormat.phone("01711000000", bangla = false))
+        assertEquals("+1 555", BnFormat.phone("+1 555", bangla = false))
+    }
+}
