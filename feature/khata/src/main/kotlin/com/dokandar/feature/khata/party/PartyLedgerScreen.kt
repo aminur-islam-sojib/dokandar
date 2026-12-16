@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -61,9 +62,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.AmountTone
 import com.dokandar.core.designsystem.component.DkAvatar
 import com.dokandar.core.designsystem.component.DkEntryButtons
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTag
 import com.dokandar.core.designsystem.component.HIDDEN_AMOUNT
 import com.dokandar.core.designsystem.component.color
+import com.dokandar.core.designsystem.component.showUndo
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.DokandarTheme
@@ -93,12 +96,17 @@ data class PartyLedgerActions(
     val onTagada: (() -> Unit)? = null,
     val onStatement: (() -> Unit)? = null,
     val onDelete: (() -> Unit)? = null,
+    /** Opens an entry in S07 to edit or delete it (US-08). */
+    val onOpenEntry: (String) -> Unit = {},
+    /** The "এডিট করা" tag: shows the entry's earlier values (R-D3). */
+    val onHistory: (String) -> Unit = {},
     val onNotReady: () -> Unit = {},
 )
 
 /**
- * S06 route. দিলাম / পেলাম open S07 (M3.2); WhatsApp and তাগাদা (M3.3); statement and delete (M3.4)
- * show a "next update" note until those screens exist.
+ * S06 route. দিলাম / পেলাম open S07, and so does tapping an entry (to edit or delete it). The
+ * statement shows a "next update" note until M6.1. [deletedTxn] is an entry S07 just deleted:
+ * S06 offers আনডু for it for 5 seconds, then calls [onConsumeDeletedTxn].
  */
 @Composable
 fun PartyLedgerRoute(
@@ -106,6 +114,10 @@ fun PartyLedgerRoute(
     onEdit: (String) -> Unit,
     onAddEntry: (partyId: String, focusGot: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenEntry: (partyId: String, txnId: String) -> Unit = { _, _ -> },
+    onPartyDelete: (partyId: String, name: String) -> Unit = { _, _ -> },
+    deletedTxn: String? = null,
+    onConsumeDeletedTxn: () -> Unit = {},
     viewModel: PartyLedgerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -117,12 +129,25 @@ fun PartyLedgerRoute(
     val noWhatsApp = stringResource(R.string.share_no_whatsapp)
     val noApp = stringResource(R.string.share_no_app)
     val shareTitle = stringResource(R.string.tagada_title)
+    val entryDeleted = stringResource(R.string.entry_deleted)
+    val undo = stringResource(R.string.undo)
     var tagada by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val history by viewModel.history.collectAsStateWithLifecycle()
     val ready = state as? PartyLedgerUiState.Ready
+    val deleted by rememberUpdatedState(onPartyDelete)
     fun say(text: String) {
         scope.launch { snackbar.showSnackbar(text) }
     }
-    LaunchedEffect(state) { if (state is PartyLedgerUiState.Gone) back() }
+    LaunchedEffect(state) { if (state is PartyLedgerUiState.Gone && !viewModel.deletedHere) back() }
+    LaunchedEffect(viewModel) { viewModel.partyDeleted.collect { deleted(viewModel.partyId, it) } }
+    val consumeDeleted by rememberUpdatedState(onConsumeDeletedTxn)
+    LaunchedEffect(deletedTxn) {
+        val id = deletedTxn ?: return@LaunchedEffect
+        consumeDeleted()
+        // A scope that outlives this effect: clearing the key above would otherwise cancel the snackbar.
+        scope.launch { if (snackbar.showUndo(entryDeleted, undo)) viewModel.restoreTxn(id) }
+    }
     Box(modifier.fillMaxSize()) {
         PartyLedgerScreen(
             state = state,
@@ -148,6 +173,9 @@ fun PartyLedgerRoute(
                     }
                 },
                 onTagada = { tagada = true },
+                onDelete = { confirmDelete = true },
+                onOpenEntry = { onOpenEntry(viewModel.partyId, it) },
+                onHistory = viewModel::showHistory,
                 onNotReady = { say(nextStep) },
             ),
         )
@@ -175,7 +203,18 @@ fun PartyLedgerRoute(
                 onDismiss = { tagada = false },
             )
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+        if (confirmDelete && ready != null) {
+            PartyDeleteDialog(
+                state = ready,
+                onConfirm = {
+                    confirmDelete = false
+                    viewModel.deleteParty()
+                },
+                onDismiss = { confirmDelete = false },
+            )
+        }
+        history?.let { EntryHistoryDialog(it, onDismiss = viewModel::closeHistory) }
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
     }
 }
 
@@ -210,7 +249,7 @@ fun PartyLedgerScreen(state: PartyLedgerUiState, actions: PartyLedgerActions, mo
             } else {
                 item(key = "columns", contentType = "columns") { ColumnHeads() }
                 itemsIndexed(ready.lines, key = { _, l -> l.key }, contentType = { _, _ -> "line" }) { i, line ->
-                    LedgerLine(line, ready.amountsHidden, first = i == 0)
+                    LedgerLine(line, ready.amountsHidden, first = i == 0, actions = actions)
                 }
                 item(key = "totals", contentType = "totals") { TotalsRow(ready) }
             }
@@ -433,14 +472,16 @@ private fun ColumnHeads() {
 private val CardRadius = 16.dp
 
 @Composable
-private fun LedgerLine(line: LedgerLineUi, hidden: Boolean, first: Boolean) {
+private fun LedgerLine(line: LedgerLineUi, hidden: Boolean, first: Boolean, actions: PartyLedgerActions) {
     val shape = RoundedCornerShape(topStart = if (first) CardRadius else 0.dp, topEnd = if (first) CardRadius else 0.dp)
     fun shown(s: String) = if (hidden) HIDDEN_AMOUNT else s
     Column(
         Modifier
             .clip(shape)
             .background(if (line.opening) Dk.colors.mintPale else Dk.colors.card)
-            .border(1.dp, Dk.colors.line, shape),
+            .border(1.dp, Dk.colors.line, shape)
+            // The শুরু line is the party's opening due, edited in S05, not an entry.
+            .then(if (line.opening) Modifier else Modifier.clickable { actions.onOpenEntry(line.key) }),
     ) {
         Row(
             Modifier
@@ -486,7 +527,16 @@ private fun LedgerLine(line: LedgerLineUi, hidden: Boolean, first: Boolean) {
                                 modifier = Modifier.size(16.dp),
                             )
                         }
-                        if (line.edited) DkTag(stringResource(R.string.ledger_edited), gold = true)
+                        if (line.edited) {
+                            val open = stringResource(R.string.history_open)
+                            DkTag(
+                                stringResource(R.string.ledger_edited),
+                                gold = true,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable(role = Role.Button, onClickLabel = open) { actions.onHistory(line.key) },
+                            )
+                        }
                     }
                 }
                 DkTag(

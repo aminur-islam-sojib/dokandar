@@ -29,6 +29,9 @@ interface PhotoStore {
      * older camera files are cleared on the next call. Null if the cache cannot be written.
      */
     suspend fun cameraTarget(): String?
+
+    /** Removes a stored photo for good (the R-D2 purge). A missing file is not an error. */
+    suspend fun delete(relativePath: String)
 }
 
 /** How a receipt card value is coloured: দিলাম / পাবো in the gave colour, পেলাম / দেবো in the got colour. */

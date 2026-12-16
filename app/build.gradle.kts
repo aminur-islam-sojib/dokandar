@@ -35,6 +35,9 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":core:platform"))
+    // DokandarApplication sets up WorkManager with Hilt's worker factory and schedules the purge.
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
     implementation(project(":core:designsystem"))
     implementation(project(":feature:khata"))
     implementation(project(":feature:cashbox"))

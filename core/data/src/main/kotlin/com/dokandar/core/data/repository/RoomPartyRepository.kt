@@ -3,6 +3,7 @@ package com.dokandar.core.data.repository
 import androidx.room.withTransaction
 import com.dokandar.core.data.db.DokandarDatabase
 import com.dokandar.core.data.db.entity.EditAction
+import com.dokandar.core.data.db.entity.EditLogEntity
 import com.dokandar.core.data.db.entity.PartyEntity
 import com.dokandar.core.data.db.entity.PartyTxnEntity
 import com.dokandar.core.data.db.logChange
@@ -14,6 +15,7 @@ import com.dokandar.core.domain.model.Party
 import com.dokandar.core.domain.model.PartyBalance
 import com.dokandar.core.domain.model.PartyLedger
 import com.dokandar.core.domain.model.PartyTxn
+import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.rules.runningBalances
 import com.dokandar.core.domain.util.NowMillis
@@ -21,6 +23,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 
 private const val PARTIES = "parties"
 private const val TXNS = "party_txns"
@@ -161,7 +164,16 @@ internal class RoomPartyRepository @Inject constructor(
     override suspend fun restoreTxn(txnId: String) = db.withTransaction {
         val old = dao.getTxn(txnId)?.takeIf { it.deletedAt != null } ?: return@withTransaction
         val at = now()
-        dao.updateTxn(old.copy(deletedAt = null, updatedAt = at))
+        // updatedAt stays: it marks an edit ("এডিট করা"), and a restore is not one.
+        dao.updateTxn(old.copy(deletedAt = null))
         db.logChange(TXNS, txnId, EditAction.RESTORE, PartyTxnEntity.serializer(), old, at)
+    }
+
+    override suspend fun txnHistory(txnId: String): List<TxnVersion> =
+        db.editLogDao().history(TXNS, txnId).filter { it.action == EditAction.EDIT }.map { it.toVersion() }.reversed()
+
+    private fun EditLogEntity.toVersion(): TxnVersion {
+        val old = Json.decodeFromString(PartyTxnEntity.serializer(), oldValuesJson).toDomain()
+        return TxnVersion(old.gave, old.got, old.entryDate, old.note, old.photoPath != null, changedAt)
     }
 }

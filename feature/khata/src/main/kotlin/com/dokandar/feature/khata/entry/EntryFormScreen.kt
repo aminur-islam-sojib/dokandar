@@ -31,8 +31,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +69,8 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
+import com.dokandar.core.designsystem.component.DkConfirmDialog
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextField
 import com.dokandar.core.designsystem.component.DkTopBar
 import com.dokandar.core.designsystem.icon.DkIcons
@@ -100,6 +102,8 @@ data class EntryFormActions(
     val onCameraClick: () -> Unit = {},
     val onRemovePhoto: () -> Unit = {},
     val onSave: () -> Unit = {},
+    /** Only while editing: asks first, then deletes (US-08). */
+    val onDelete: () -> Unit = {},
 )
 
 /** S07 route. [onFinish] gets the entry's ID after saving. */
@@ -108,6 +112,7 @@ fun EntryFormRoute(
     onClose: () -> Unit,
     onFinish: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: (String) -> Unit = {},
     viewModel: EntryFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -117,7 +122,9 @@ fun EntryFormRoute(
     val photoUnreadable = stringResource(R.string.entry_photo_unreadable)
     val cameraUnavailable = stringResource(R.string.entry_camera_unavailable)
 
+    val deleted by rememberUpdatedState(onDelete)
     LaunchedEffect(viewModel) { viewModel.saved.collect { finish(it) } }
+    LaunchedEffect(viewModel) { viewModel.deleted.collect { deleted(it) } }
     LaunchedEffect(viewModel) {
         viewModel.notes.collect {
             snackbar.showSnackbar(if (it == EntryFormNote.PHOTO_UNREADABLE) photoUnreadable else cameraUnavailable)
@@ -156,9 +163,10 @@ fun EntryFormRoute(
                 },
                 onRemovePhoto = viewModel::removePhoto,
                 onSave = viewModel::save,
+                onDelete = viewModel::delete,
             ),
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 320.dp))
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 320.dp))
     }
 }
 
@@ -171,6 +179,20 @@ fun EntryFormScreen(
 ) {
     val focus = LocalFocusManager.current
     var noteFocused by remember { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete) {
+        DkConfirmDialog(
+            title = stringResource(R.string.entry_delete_title),
+            message = stringResource(R.string.entry_delete_message),
+            confirmText = stringResource(R.string.delete_confirm),
+            cancelText = stringResource(R.string.delete_cancel),
+            onConfirm = {
+                confirmDelete = false
+                actions.onDelete()
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
     val selectCard = { field: EntryField ->
         focus.clearFocus()
         actions.onSelectField(field)
@@ -192,6 +214,17 @@ fun EntryFormScreen(
             ),
             onBackClick = actions.onClose,
             backLabel = stringResource(R.string.entry_back),
+            actions = {
+                if (state.editing) {
+                    IconButton(onClick = { confirmDelete = true }, enabled = state.ready && !state.saving) {
+                        Icon(
+                            DkIcons.Delete,
+                            contentDescription = stringResource(R.string.entry_delete),
+                            tint = Dk.colors.gave,
+                        )
+                    }
+                }
+            },
         )
         Column(
             Modifier

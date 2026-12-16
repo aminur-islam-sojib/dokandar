@@ -22,11 +22,16 @@ import com.dokandar.feature.khata.navigation.PartyDetail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Instant
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -48,6 +53,22 @@ data class LedgerLineUi(
     val hasPhoto: Boolean = false,
     val edited: Boolean = false,
 )
+
+/** One version of an entry in the R-D3 history dialog. */
+@Immutable
+data class EntryVersionUi(
+    /** When these values were replaced ("১৫ ডিসে, বিকাল ৪:১০"); null for the current values. */
+    val until: String?,
+    val gave: String,
+    val got: String,
+    val date: String,
+    val note: String?,
+    val hadPhoto: Boolean,
+)
+
+/** R-D3: an edited entry now, then its earlier values, newest first. */
+@Immutable
+data class EntryHistoryUi(val versions: List<EntryVersionUi>)
 
 sealed interface PartyLedgerUiState {
     data object Loading : PartyLedgerUiState
@@ -86,7 +107,7 @@ sealed interface PartyLedgerUiState {
 @HiltViewModel
 class PartyLedgerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    parties: PartyRepository,
+    private val parties: PartyRepository,
     settings: SettingsRepository,
     privacy: PrivacyState,
     businesses: BusinessRepository,
@@ -111,6 +132,69 @@ class PartyLedgerViewModel @Inject constructor(
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PartyLedgerUiState.Loading)
+
+    private val _history = MutableStateFlow<EntryHistoryUi?>(null)
+
+    /** The open edit-history dialog, if any. */
+    val history: StateFlow<EntryHistoryUi?> = _history.asStateFlow()
+
+    private val _partyDeleted = Channel<String>(Channel.BUFFERED)
+
+    /** Emits the party's name once the owner deleted it here (US-09). */
+    val partyDeleted = _partyDeleted.receiveAsFlow()
+
+    /** True once the owner deleted the party on this screen, so S06 leaves through [partyDeleted], not as Gone. */
+    var deletedHere: Boolean = false
+        private set
+
+    fun showHistory(txnId: String) {
+        viewModelScope.launch {
+            val txn = parties.getTxn(txnId) ?: return@launch
+            val bangla = (state.value as? PartyLedgerUiState.Ready)?.bangla ?: true
+            val zone = TimeZone.currentSystemDefault()
+            fun money(paisa: Long) = if (paisa > 0) BnFormat.money(paisa, bangla) else NONE
+            val current = EntryVersionUi(
+                until = null,
+                gave = money(txn.gave),
+                got = money(txn.got),
+                date = BnFormat.shortDate(txn.entryDate, bangla),
+                note = txn.note,
+                hadPhoto = txn.photoPath != null,
+            )
+            val earlier = parties.txnHistory(txnId).map { v ->
+                val at = Instant.fromEpochMilliseconds(v.changedAt).toLocalDateTime(zone)
+                EntryVersionUi(
+                    until = BnFormat.shortDate(at.date, bangla) + ", " + BnFormat.time(at.hour, at.minute, bangla),
+                    gave = money(v.gave),
+                    got = money(v.got),
+                    date = BnFormat.shortDate(v.entryDate, bangla),
+                    note = v.note,
+                    hadPhoto = v.hasPhoto,
+                )
+            }
+            _history.value = EntryHistoryUi(listOf(current) + earlier)
+        }
+    }
+
+    fun closeHistory() {
+        _history.value = null
+    }
+
+    /** US-09: the party and its entries go to the recycle bin (R-D2). */
+    fun deleteParty() {
+        val name = (state.value as? PartyLedgerUiState.Ready)?.name ?: return
+        if (deletedHere) return
+        deletedHere = true
+        viewModelScope.launch {
+            parties.deleteParty(partyId)
+            _partyDeleted.send(name)
+        }
+    }
+
+    /** আনডু after deleting an entry in S07. */
+    fun restoreTxn(txnId: String) {
+        viewModelScope.launch { parties.restoreTxn(txnId) }
+    }
 
     private fun PartyLedger.toUi(bangla: Boolean, hidden: Boolean): PartyLedgerUiState.Ready {
         val zone = TimeZone.currentSystemDefault()
@@ -163,5 +247,6 @@ class PartyLedgerViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val NONE = "–"
     }
 }

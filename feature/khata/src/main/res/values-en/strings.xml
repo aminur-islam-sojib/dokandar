@@ -174,4 +174,25 @@
     <string name="msg_thanks">Thank you.</string>
     <string name="msg_reminder">Dear %1$s, your due at %2$s is %3$s. Please pay when convenient.</string>
     <string name="msg_reminder_payment">bKash/Nagad: %1$s</string>
+
+    <!-- M3.4: edit history, delete and undo -->
+    <string name="history_title">Edit history</string>
+    <string name="history_now">Now</string>
+    <string name="history_before">Before · until %1$s</string>
+    <string name="history_amounts">Gave %1$s · Got %2$s</string>
+    <string name="history_date">Date %1$s</string>
+    <string name="history_photo">Had a photo</string>
+    <string name="history_close">OK</string>
+    <string name="history_open">See edit history</string>
+    <string name="entry_delete">Delete entry</string>
+    <string name="entry_delete_title">Delete this entry?</string>
+    <string name="entry_delete_message">The entry goes to the recycle bin. You can bring it back from there within 30 days.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="undo">Undo</string>
+    <string name="party_delete_title">Delete %1$s?</string>
+    <string name="party_delete_balance">This party still has a balance: %1$s %2$s.</string>
+    <string name="party_delete_message">The party and all its entries go to the recycle bin and leave every total. You can bring them back from there within 30 days.</string>
+    <string name="party_deleted">%1$s deleted</string>
 </resources>

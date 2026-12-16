@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkOutlineButton
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextButton
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
@@ -127,7 +127,7 @@ fun EntrySavedRoute(
                 onAddPhone = { ready?.let { onAddPhone(it.partyId) } },
             ),
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
     }
 }
 

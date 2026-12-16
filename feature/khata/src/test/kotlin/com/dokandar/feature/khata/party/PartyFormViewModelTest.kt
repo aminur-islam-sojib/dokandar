@@ -16,6 +16,7 @@ import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
+import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.ContactReader
 import com.dokandar.core.domain.repository.PartyRepository
@@ -72,6 +73,8 @@ private class FakeParties : PartyRepository {
     override suspend fun updateTxn(txn: PartyTxn) = Unit
     override suspend fun deleteTxn(txnId: String) = Unit
     override suspend fun restoreTxn(txnId: String) = Unit
+
+    override suspend fun txnHistory(txnId: String) = emptyList<TxnVersion>()
 }
 
 private class FakeBusinesses : BusinessRepository {
@@ -108,6 +111,8 @@ private class FakePhotos : PhotoStore {
     override suspend fun import(uri: String): String? = next
     override fun file(relativePath: String): String = "/files/$relativePath"
     override suspend fun cameraTarget(): String? = "content://test.files/camera/1.jpg"
+
+    override suspend fun delete(relativePath: String) = Unit
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

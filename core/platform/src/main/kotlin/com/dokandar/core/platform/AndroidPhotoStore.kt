@@ -36,6 +36,14 @@ class AndroidPhotoStore @Inject constructor(@ApplicationContext private val cont
 
     override fun file(relativePath: String): String = File(context.filesDir, relativePath).absolutePath
 
+    /** Only files inside filesDir/photos are deleted, whatever the stored path says. */
+    override suspend fun delete(relativePath: String) = withContext(Dispatchers.IO) {
+        val root = File(context.filesDir, DIR).canonicalFile
+        val file = File(context.filesDir, relativePath).canonicalFile
+        if (file.parentFile == root) file.delete()
+        Unit
+    }
+
     override suspend fun cameraTarget(): String? = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.cacheDir, CAMERA_DIR).apply { mkdirs() }

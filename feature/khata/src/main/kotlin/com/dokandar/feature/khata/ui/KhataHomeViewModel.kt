@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -77,7 +78,7 @@ sealed interface KhataHomeUiState {
 @HiltViewModel
 class KhataHomeViewModel @Inject constructor(
     businesses: BusinessRepository,
-    parties: PartyRepository,
+    private val parties: PartyRepository,
     settings: SettingsRepository,
     private val privacy: PrivacyState,
     private val now: NowMillis,
@@ -118,6 +119,11 @@ class KhataHomeViewModel @Inject constructor(
     }
 
     fun toggleAmounts() = privacy.toggle()
+
+    /** আনডু for a party just deleted in S06: it comes back with its entries (US-09). */
+    fun restoreParty(partyId: String) {
+        viewModelScope.launch { parties.restoreParty(partyId) }
+    }
 
     private fun build(data: ShopData, c: Controls, bangla: Boolean, hidden: Boolean): KhataHomeUiState.Ready {
         val nowMillis = now()

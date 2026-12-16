@@ -13,7 +13,9 @@ import com.dokandar.feature.khata.navigation.khataHome
 import com.dokandar.feature.khata.navigation.openNewParty
 import com.dokandar.feature.khata.navigation.openParty
 import com.dokandar.feature.khata.navigation.partyScreens
+import com.dokandar.feature.settings.navigation.RecycleBin
 import com.dokandar.feature.settings.navigation.menuHome
+import com.dokandar.feature.settings.navigation.recycleBin
 import com.dokandar.feature.settings.onboarding.ShopSetup
 import com.dokandar.feature.settings.onboarding.Welcome
 import com.dokandar.feature.settings.onboarding.onboarding
@@ -41,7 +43,11 @@ fun DokandarNavHost(navController: NavHostController, startWithOnboarding: Boole
         partyScreens(navController)
         cashboxHome()
         stockHome()
-        menuHome(onDebugClick = if (DEBUG_TOOLS) navController::openDebugMenu else null)
+        menuHome(
+            onRecycleBinClick = { navController.navigate(RecycleBin) },
+            onDebugClick = if (DEBUG_TOOLS) navController::openDebugMenu else null,
+        )
+        recycleBin(onBack = navController::popBackStack)
         debugDestinations(onBack = navController::popBackStack)
     }
 }

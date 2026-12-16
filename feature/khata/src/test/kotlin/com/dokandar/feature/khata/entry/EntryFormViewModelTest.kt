@@ -15,6 +15,7 @@ import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
+import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PhotoStore
@@ -81,8 +82,13 @@ private class FakeParties : PartyRepository {
     override suspend fun updateTxn(txn: PartyTxn) {
         updated += txn
     }
-    override suspend fun deleteTxn(txnId: String) = Unit
+    val deleted = mutableListOf<String>()
+    override suspend fun deleteTxn(txnId: String) {
+        deleted += txnId
+    }
     override suspend fun restoreTxn(txnId: String) = Unit
+
+    override suspend fun txnHistory(txnId: String) = emptyList<TxnVersion>()
 }
 
 private class FakeBusinesses : BusinessRepository {
@@ -114,6 +120,8 @@ private class FakePhotos : PhotoStore {
     override suspend fun import(uri: String): String? = next.also { imported += uri }
     override fun file(relativePath: String): String = "/files/$relativePath"
     override suspend fun cameraTarget(): String? = "content://test.files/camera/1.jpg"
+
+    override suspend fun delete(relativePath: String) = Unit
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -255,5 +263,21 @@ class EntryFormViewModelTest {
         assertEquals(10_000, parties.updated.single().gave)
         assertEquals("t1", parties.updated.single().id)
         assertTrue(parties.added.isEmpty())
+    }
+
+    @Test
+    fun deletingTheEditedEntryMovesItToTheBin() = runTest {
+        val vm = form(txnId = "t1")
+        vm.delete()
+        assertEquals("t1", vm.deleted.first())
+        assertEquals(listOf("t1"), parties.deleted)
+        assertTrue(vm.state.value.saving)
+    }
+
+    @Test
+    fun aNewEntryCannotBeDeleted() = runTest {
+        val vm = form()
+        vm.delete()
+        assertTrue(parties.deleted.isEmpty())
     }
 }

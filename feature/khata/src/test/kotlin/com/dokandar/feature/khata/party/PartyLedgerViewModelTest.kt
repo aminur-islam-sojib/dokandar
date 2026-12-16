@@ -15,6 +15,7 @@ import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
+import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.PartyRepository
@@ -54,13 +55,24 @@ private class LedgerParties : PartyRepository {
     override suspend fun partiesWithPhone(businessId: String, phone: String): List<Party> = emptyList()
     override suspend fun addParty(businessId: String, party: Party): String = error("unused")
     override suspend fun updateParty(party: Party) = Unit
-    override suspend fun deleteParty(partyId: String) = Unit
+    val deletedParties = mutableListOf<String>()
+    val restoredTxns = mutableListOf<String>()
+    var txn: PartyTxn? = null
+    var history = emptyList<TxnVersion>()
+    override suspend fun deleteParty(partyId: String) {
+        deletedParties += partyId
+        ledger.value = null
+    }
     override suspend fun restoreParty(partyId: String) = Unit
-    override suspend fun getTxn(txnId: String): PartyTxn? = null
+    override suspend fun getTxn(txnId: String): PartyTxn? = txn?.takeIf { it.id == txnId }
     override suspend fun addTxn(businessId: String, txn: PartyTxn): String = error("unused")
     override suspend fun updateTxn(txn: PartyTxn) = Unit
     override suspend fun deleteTxn(txnId: String) = Unit
-    override suspend fun restoreTxn(txnId: String) = Unit
+    override suspend fun restoreTxn(txnId: String) {
+        restoredTxns += txnId
+    }
+
+    override suspend fun txnHistory(txnId: String) = history
 }
 
 private class LedgerSettings : SettingsRepository {
@@ -212,5 +224,54 @@ class PartyLedgerViewModelTest {
         businesses.shop.value = null
         assertEquals("", vm.ready().shopName)
         assertNull(vm.ready().paymentNumber)
+    }
+
+    @Test
+    fun historyShowsCurrentThenEarlierValues() = runTest {
+        parties.ledger.value = pran(txns = arrayOf(entry.copy(gave = 110_000, edited = true)))
+        parties.txn = entry.copy(gave = 110_000, edited = true, photoPath = null)
+        val changed = NOW - DAY + 3_600_000 // 2026-12-15 07:00 UTC
+        parties.history = listOf(TxnVersion(100_000, 120_000, LocalDate(2026, 12, 14), "আগের নোট", true, changed))
+        val vm = viewModel()
+
+        vm.showHistory("t1")
+
+        val versions = checkNotNull(vm.history.value).versions
+        assertEquals(2, versions.size)
+        assertNull(versions[0].until)
+        assertEquals("৳১,১০০", versions[0].gave)
+        assertEquals("৳১,২০০", versions[0].got)
+        assertEquals("৳১,০০০", versions[1].gave)
+        assertEquals("১৪ ডিসে", versions[1].date)
+        assertEquals("আগের নোট", versions[1].note)
+        assertTrue(versions[1].hadPhoto)
+        assertTrue(versions[1].until!!.startsWith("১৫ ডিসে, "))
+        vm.closeHistory()
+        assertNull(vm.history.value)
+    }
+
+    @Test
+    fun deletingThePartyLeavesThroughTheEventNotAsGone() = runTest {
+        parties.ledger.value = pran(txns = arrayOf(entry))
+        val vm = viewModel()
+        val names = mutableListOf<String>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.partyDeleted.collect { names += it } }
+
+        vm.deleteParty()
+        vm.deleteParty() // a second tap does nothing
+
+        assertEquals(listOf("pran"), parties.deletedParties)
+        assertEquals(listOf("প্রাণ"), names)
+        assertTrue(vm.deletedHere)
+        assertEquals(PartyLedgerUiState.Gone, vm.state.value)
+    }
+
+    @Test
+    fun undoRestoresTheDeletedEntry() = runTest {
+        parties.ledger.value = pran()
+        val vm = viewModel()
+        vm.restoreTxn("t1")
+        assertEquals(listOf("t1"), parties.restoredTxns)
+        assertFalse(vm.deletedHere)
     }
 }

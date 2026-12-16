@@ -36,7 +36,7 @@ import org.junit.rules.TemporaryFolder
  */
 abstract class DbTest {
     protected lateinit var db: DokandarDatabase
-    private var clock = 1_000L
+    protected var clock = 1_000L
     private var ids = 0
 
     /** Each call is 1 s later than the last, so creation order is predictable. */

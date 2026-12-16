@@ -23,19 +23,21 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,8 +56,10 @@ import com.dokandar.core.designsystem.component.DkFab
 import com.dokandar.core.designsystem.component.DkFilterChip
 import com.dokandar.core.designsystem.component.DkHeroHeader
 import com.dokandar.core.designsystem.component.DkSearchField
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTotalsCard
 import com.dokandar.core.designsystem.component.TotalItem
+import com.dokandar.core.designsystem.component.showUndo
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.DokandarTheme
@@ -83,12 +87,23 @@ fun KhataHomeRoute(
     modifier: Modifier = Modifier,
     onAddPartyClick: (() -> Unit)? = null,
     onPartyClick: ((String) -> Unit)? = null,
+    deletedParty: Pair<String, String>? = null,
+    onConsumeDeletedParty: () -> Unit = {},
     viewModel: KhataHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val nextStep = stringResource(R.string.khata_next_step)
+    val resources = LocalResources.current
+    val undo = stringResource(R.string.undo)
+    val consumeDeleted by rememberUpdatedState(onConsumeDeletedParty)
+    LaunchedEffect(deletedParty) {
+        val (id, name) = deletedParty ?: return@LaunchedEffect
+        consumeDeleted()
+        val message = resources.getString(R.string.party_deleted, name)
+        scope.launch { if (snackbar.showUndo(message, undo)) viewModel.restoreParty(id) }
+    }
     val later: () -> Unit = { scope.launch { snackbar.showSnackbar(nextStep) } }
     Box(modifier.fillMaxSize()) {
         KhataHomeScreen(
@@ -100,7 +115,7 @@ fun KhataHomeRoute(
             onAddPartyClick = onAddPartyClick ?: later,
             onPartyClick = onPartyClick ?: { later() },
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
     }
 }
 

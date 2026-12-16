@@ -107,6 +107,13 @@ internal class RoomStockRepository @Inject constructor(
         db.logChange(PRODUCTS, productId, EditAction.DELETE, ProductEntity.serializer(), old, at)
     }
 
+    override suspend fun restoreProduct(productId: String) = db.withTransaction {
+        val old = dao.getProduct(productId)?.takeIf { it.deletedAt != null } ?: return@withTransaction
+        val at = now()
+        dao.updateProduct(old.copy(deletedAt = null, updatedAt = at))
+        db.logChange(PRODUCTS, productId, EditAction.RESTORE, ProductEntity.serializer(), old, at)
+    }
+
     override suspend fun getMove(moveId: String): StockMove? = dao.getMove(moveId)?.takeIf {
         it.deletedAt == null
     }?.toDomain()
@@ -165,6 +172,18 @@ internal class RoomStockRepository @Inject constructor(
             val at = now()
             dao.updateMove(old.copy(deletedAt = at))
             db.logChange(MOVES, old.id, EditAction.DELETE, StockMoveEntity.serializer(), old, at)
+        }
+        result
+    }
+
+    override suspend fun restoreMove(moveId: String): StockResult = db.withTransaction {
+        val old = dao.getMove(moveId)?.takeIf { it.deletedAt != null } ?: error("No deleted stock move $moveId")
+        val back = old.copy(deletedAt = null).toDomain()
+        val result = replayWithChange(liveMoves(old.productId), replaceId = null, replacement = back)
+        if (result is StockResult.Ok) {
+            val at = now()
+            dao.updateMove(old.copy(deletedAt = null, updatedAt = at))
+            db.logChange(MOVES, old.id, EditAction.RESTORE, StockMoveEntity.serializer(), old, at)
         }
         result
     }

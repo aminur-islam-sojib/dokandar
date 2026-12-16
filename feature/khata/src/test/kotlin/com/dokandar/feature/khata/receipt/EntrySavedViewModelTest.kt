@@ -13,6 +13,7 @@ import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
+import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.ReceiptCard
@@ -70,6 +71,8 @@ private class SavedParties : PartyRepository {
     override suspend fun updateTxn(txn: PartyTxn) = Unit
     override suspend fun deleteTxn(txnId: String) = Unit
     override suspend fun restoreTxn(txnId: String) = Unit
+
+    override suspend fun txnHistory(txnId: String) = emptyList<TxnVersion>()
 }
 
 private class SavedBusinesses : BusinessRepository {

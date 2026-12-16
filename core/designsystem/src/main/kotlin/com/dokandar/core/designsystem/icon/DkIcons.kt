@@ -66,6 +66,8 @@ object DkIcons {
     val Document by lazy { icon("Document", "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5") }
     val Delete by lazy { icon("Delete", "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13") }
     val ArrowRight by lazy { icon("ArrowRight", "M5 12h14M13 6l6 6-6 6", stroke = 2f) }
+    val ChevronRight by lazy { icon("ChevronRight", "M9 6l6 6-6 6") }
+    val Info by lazy { icon("Info", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01") }
     val Backspace by lazy { icon("Backspace", "M9 5h11v14H9l-6-7zM12 9l6 6M18 9l-6 6") }
     val Image by lazy { icon("Image", "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01") }
     val Sms by lazy { icon("Sms", "M4 5h16v11H9l-5 4zM8 10h8") }

@@ -6,6 +6,7 @@ import com.dokandar.core.data.db.dao.BusinessDao
 import com.dokandar.core.data.db.dao.CashDao
 import com.dokandar.core.data.db.dao.EditLogDao
 import com.dokandar.core.data.db.dao.PartyDao
+import com.dokandar.core.data.db.dao.RecycleBinDao
 import com.dokandar.core.data.db.dao.StockDao
 import com.dokandar.core.data.db.entity.BusinessEntity
 import com.dokandar.core.data.db.entity.CashEntryEntity
@@ -46,6 +47,8 @@ abstract class DokandarDatabase : RoomDatabase() {
     abstract fun stockDao(): StockDao
 
     abstract fun editLogDao(): EditLogDao
+
+    abstract fun recycleBinDao(): RecycleBinDao
 
     companion object {
         const val FILE_NAME = "dokandar.db"

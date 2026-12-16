@@ -144,7 +144,7 @@ data class StockMoveEntity(
 
 enum class EditAction { EDIT, DELETE, RESTORE }
 
-/** R-D3: the row as it was before each edit, delete or restore. Never shown in the MVP UI; kept for support. */
+/** R-D3: the row as it was before each edit, delete or restore. S06 shows an entry's EDIT rows as its history. */
 @Entity(tableName = "edit_log", indices = [Index("tableName", "rowId")])
 data class EditLogEntity(
     @PrimaryKey val id: String,

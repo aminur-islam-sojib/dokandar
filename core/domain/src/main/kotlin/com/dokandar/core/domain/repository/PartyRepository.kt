@@ -5,6 +5,7 @@ import com.dokandar.core.domain.model.Party
 import com.dokandar.core.domain.model.PartyBalance
 import com.dokandar.core.domain.model.PartyLedger
 import com.dokandar.core.domain.model.PartyTxn
+import com.dokandar.core.domain.model.TxnVersion
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -46,4 +47,7 @@ interface PartyRepository {
     suspend fun deleteTxn(txnId: String)
 
     suspend fun restoreTxn(txnId: String)
+
+    /** R-D3: the entry's earlier values, newest change first; empty if it was never edited. */
+    suspend fun txnHistory(txnId: String): List<TxnVersion>
 }

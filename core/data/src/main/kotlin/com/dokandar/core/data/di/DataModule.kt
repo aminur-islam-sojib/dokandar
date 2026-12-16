@@ -12,6 +12,7 @@ import com.dokandar.core.data.db.DokandarDatabase
 import com.dokandar.core.data.repository.RoomBusinessRepository
 import com.dokandar.core.data.repository.RoomCashRepository
 import com.dokandar.core.data.repository.RoomPartyRepository
+import com.dokandar.core.data.repository.RoomRecycleBinRepository
 import com.dokandar.core.data.repository.RoomStockRepository
 import com.dokandar.core.data.security.DatabaseKeyStore
 import com.dokandar.core.data.settings.DataStoreSettingsRepository
@@ -22,6 +23,7 @@ import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PrivacyState
+import com.dokandar.core.domain.repository.RecycleBinRepository
 import com.dokandar.core.domain.repository.SettingsRepository
 import com.dokandar.core.domain.repository.StockRepository
 import com.dokandar.core.domain.util.NowMillis
@@ -76,6 +78,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun stock(impl: RoomStockRepository): StockRepository
+
+    @Binds
+    abstract fun recycleBin(impl: RoomRecycleBinRepository): RecycleBinRepository
 
     @Binds
     abstract fun business(impl: RoomBusinessRepository): BusinessRepository

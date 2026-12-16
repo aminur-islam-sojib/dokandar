@@ -31,7 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,6 +64,7 @@ import com.dokandar.core.designsystem.component.DkBanner
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkFilterChip
 import com.dokandar.core.designsystem.component.DkSegmented
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextField
 import com.dokandar.core.designsystem.component.DkTopBar
 import com.dokandar.core.designsystem.icon.DkIcons
@@ -172,7 +172,7 @@ fun PartyFormRoute(
                 onSave = viewModel::save,
             ),
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
     }
 }
 

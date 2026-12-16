@@ -175,4 +175,25 @@
     <string name="msg_thanks">ধন্যবাদ।</string>
     <string name="msg_reminder">সম্মানিত %1$s, %2$s-এ আপনার বাকি %3$s। সুবিধামতো পরিশোধের অনুরোধ রইল।</string>
     <string name="msg_reminder_payment">বিকাশ/নগদ: %1$s</string>
+
+    <!-- M3.4: edit history, delete and undo -->
+    <string name="history_title">এডিটের ইতিহাস</string>
+    <string name="history_now">এখন</string>
+    <string name="history_before">আগে ছিল · %1$s পর্যন্ত</string>
+    <string name="history_amounts">দিলাম %1$s · পেলাম %2$s</string>
+    <string name="history_date">তারিখ %1$s</string>
+    <string name="history_photo">ছবি ছিল</string>
+    <string name="history_close">ঠিক আছে</string>
+    <string name="history_open">এডিটের ইতিহাস দেখুন</string>
+    <string name="entry_delete">লেনদেন ডিলিট করুন</string>
+    <string name="entry_delete_title">লেনদেনটি ডিলিট করবেন?</string>
+    <string name="entry_delete_message">লেনদেনটি রিসাইকেল বিনে যাবে। ৩০ দিনের মধ্যে সেখান থেকে ফিরিয়ে আনা যাবে।</string>
+    <string name="delete_confirm">ডিলিট করুন</string>
+    <string name="delete_cancel">বাতিল</string>
+    <string name="entry_deleted">লেনদেন ডিলিট হয়েছে</string>
+    <string name="undo">আনডু</string>
+    <string name="party_delete_title">%1$s ডিলিট করবেন?</string>
+    <string name="party_delete_balance">এই পার্টির সাথে হিসাব এখনো বাকি: %1$s %2$s।</string>
+    <string name="party_delete_message">পার্টি আর তার সব লেনদেন রিসাইকেল বিনে যাবে, কোনো মোটে গোনা হবে না। ৩০ দিনের মধ্যে সেখান থেকে ফিরিয়ে আনা যাবে।</string>
+    <string name="party_deleted">%1$s ডিলিট হয়েছে</string>
 </resources>

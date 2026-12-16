@@ -117,6 +117,11 @@ class EntryFormViewModel @Inject constructor(
     /** Emits the entry's ID once saved. */
     val saved = _saved.receiveAsFlow()
 
+    private val _deleted = Channel<String>(Channel.BUFFERED)
+
+    /** Emits the entry's ID once deleted (US-08); S06 then offers আনডু. */
+    val deleted = _deleted.receiveAsFlow()
+
     private val _notes = Channel<EntryFormNote>(Channel.BUFFERED)
     val notes = _notes.receiveAsFlow()
 
@@ -252,6 +257,17 @@ class EntryFormViewModel @Inject constructor(
                 old.id
             }
             _saved.send(id)
+        }
+    }
+
+    /** Moves the entry being edited to the recycle bin (R-D2). */
+    fun delete() {
+        val old = loaded ?: return
+        if (_state.value.saving) return
+        _state.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            parties.deleteTxn(old.id)
+            _deleted.send(old.id)
         }
     }
 }

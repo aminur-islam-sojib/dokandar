@@ -27,6 +27,8 @@ interface StockRepository {
 
     suspend fun deleteProduct(productId: String)
 
+    suspend fun restoreProduct(productId: String)
+
     suspend fun getMove(moveId: String): StockMove?
 
     /**
@@ -40,4 +42,7 @@ interface StockRepository {
 
     /** R-S4: deleting a purchase that later sales depend on is refused. */
     suspend fun deleteMove(moveId: String): StockResult
+
+    /** Brings a deleted move back if stock stays ≥ 0 at every point (R-S6); otherwise it stays deleted. */
+    suspend fun restoreMove(moveId: String): StockResult
 }
