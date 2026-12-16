@@ -36,3 +36,29 @@ Hind Siliguri 400/500/600/700 only. Display 28/40, headline 22/32, title 18/26, 
 ## Shape and spacing
 
 Inputs 12 dp, cards 16 dp, sheets 24 dp, buttons fully rounded. Spacing grid 4, 8, 12, 16, 24, 32 dp. Touch targets at least 48 dp.
+
+## Components in code
+
+All in `core/designsystem/.../component/`; icons in `icon/DkIcons.kt`. Every component reads colours through `Dk.colors`.
+
+| Component | Use |
+| --- | --- |
+| `DkButton`, `DkOutlineButton`, `DkTextButton`, `DkFab` | Primary 52 dp, outline and text 48 dp, extended FAB 56 dp |
+| `DkEntryButtons` | দিলাম (gave, left) and পেলাম (got, right) pair with arrows |
+| `DkAmount`, `DkAmountInline`, `AmountTone`, `HIDDEN_AMOUNT` | Amount with its direction word; hidden amounts for F14 |
+| `DkAvatar`, `initialsOf` | Initials avatar; first written syllable ("প্রাণ" → "প্রা") |
+| `DkTotalsCard`, `TotalItem` | Green totals card |
+| `DkHeroHeader` | Gradient header with shop badge, date and eye toggle (খাতা and ক্যাশবক্স only) |
+| `DkSearchField` | 48 dp search box |
+| `DkFilterChip`, `DkSegmented`, `DkTag` | Filters, two-way toggle, small pills |
+| `DkBanner`, `BannerKind` | Gold attention banner, mintPale info banner |
+| `DkEmptyState` | Open-ledger drawing, title, help line, optional action |
+| `DkNavBar`, `DkNavItem` | Four-tab bottom bar |
+
+`catalog/Catalog.kt` shows them all (`DesignSystemCatalog`) and has the Bangla type specimen (`BanglaSpecimen`). Screenshot tests render both, and fail if any text is cut off at 130% font size:
+
+```bash
+./gradlew :core:designsystem:testDebugUnitTest -Pscreenshots
+```
+
+Still to come with their screens: text field (S02/S05), amount keypad (S07), dialog and undo snackbar (M3.4), receipt card (S08).

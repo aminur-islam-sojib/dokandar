@@ -14,18 +14,6 @@ android {
         versionName = "0.1.0"
     }
 
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all { test ->
-                // ./gradlew :app:testDebugUnitTest -Pscreenshots writes PNGs to app/build/screenshots
-                if (project.hasProperty("screenshots")) {
-                    test.systemProperty("roborazzi.test.record", "true")
-                }
-            }
-        }
-    }
-
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -53,12 +41,4 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(libs.robolectric)
-    testImplementation(libs.roborazzi)
-    testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(platform(libs.androidx.compose.bom))
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
