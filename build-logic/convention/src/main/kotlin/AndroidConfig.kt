@@ -24,6 +24,12 @@ internal fun Project.configureAndroid(android: CommonExtension) {
             isCoreLibraryDesugaringEnabled = true
         }
     }
+    android.lint.apply {
+        abortOnError = true
+        // Warnings fail the build on CI (GitHub Actions sets CI=true); locally they are reported.
+        warningsAsErrors = providers.environmentVariable("CI").isPresent
+        lintConfig = rootProject.file("lint.xml")
+    }
     // Modules with no tests yet (feature stubs) must not fail the build.
     tasks.withType(org.gradle.api.tasks.testing.Test::class.java).configureEach { failOnNoDiscoveredTests.set(false) }
     dependencies {

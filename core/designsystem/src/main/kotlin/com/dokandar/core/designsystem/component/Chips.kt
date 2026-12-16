@@ -63,12 +63,7 @@ fun DkFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifier
 
 /** Two-way toggle, 48 dp (কাস্টমার / সাপ্লায়ার, আমি পাবো / আমি দেবো). Selected shows a check. */
 @Composable
-fun DkSegmented(
-    options: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun DkSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()

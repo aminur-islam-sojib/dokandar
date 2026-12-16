@@ -21,12 +21,13 @@ import com.dokandar.core.designsystem.component.DkNavItem
 import com.dokandar.core.designsystem.theme.Dk
 
 @Composable
-fun DokandarApp(navController: NavHostController = rememberNavController()) {
+fun DokandarApp(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val onTabRoot = TopLevelDestination.entries.any { current.isOn(it) }
 
     Scaffold(
+        modifier = modifier,
         containerColor = Dk.colors.background,
         bottomBar = {
             if (onTabRoot) {

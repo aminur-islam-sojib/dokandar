@@ -56,7 +56,7 @@ fun DkNavBar(items: List<DkNavItem>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NavTab(item: DkNavItem, modifier: Modifier) {
+private fun NavTab(item: DkNavItem, modifier: Modifier = Modifier) {
     val color = if (item.selected) Dk.colors.primary else Dk.colors.muted
     Column(
         modifier = modifier

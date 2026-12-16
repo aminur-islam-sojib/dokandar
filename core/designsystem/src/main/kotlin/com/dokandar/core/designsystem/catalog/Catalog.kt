@@ -60,7 +60,7 @@ internal fun CatalogHeader() {
         shopName = "সজীব স্টোর",
         subtitle = "আজ, ১৫ ডিসেম্বর",
         amountsHidden = hidden,
-        onToggleHidden = { hidden = !hidden },
+        onEyeClick = { hidden = !hidden },
         hideLabel = "টাকার অংক লুকান",
         showLabel = "টাকার অংক দেখান",
     ) {
@@ -101,7 +101,12 @@ internal fun SampleRow(name: String, detail: String, amount: String, word: Strin
     ) {
         DkAvatar(name)
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Dk.colors.ink)
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = Dk.colors.ink,
+            )
             Text(detail, style = MaterialTheme.typography.bodySmall, color = Dk.colors.muted)
         }
         DkAmount(amount, word, tone)
@@ -126,7 +131,7 @@ internal fun CatalogControls() {
             DkButton("সেভ করুন", onClick = {}, enabled = false, modifier = Modifier.weight(1f))
             DkOutlineButton("ফোনবুক থেকে", onClick = {}, modifier = Modifier.weight(1f))
         }
-        DkEntryButtons("দিলাম", "পেলাম", onGave = {}, onGot = {}, modifier = Modifier.fillMaxWidth())
+        DkEntryButtons("দিলাম", "পেলাম", onGaveClick = {}, onGotClick = {}, modifier = Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             DkFab("নতুন কাস্টমার/সাপ্লায়ার", onClick = {})
             DkTextButton("খাতায় ফিরে যান", onClick = {})
@@ -212,7 +217,7 @@ fun BanglaSpecimen(modifier: Modifier = Modifier) {
             }
         }
         CatalogPartyRows()
-        DkEntryButtons("দিলাম", "পেলাম", onGave = {}, onGot = {}, modifier = Modifier.fillMaxWidth())
+        DkEntryButtons("দিলাম", "পেলাম", onGaveClick = {}, onGotClick = {}, modifier = Modifier.fillMaxWidth())
         CatalogNavBar()
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.Spacing
-import androidx.compose.material3.Text
 
 /** One half of the totals card: "মোট পাবো / ৳১,৬৫০ / কাস্টমারের কাছে". */
 data class TotalItem(val label: String, val amount: String, val caption: String)
@@ -30,12 +30,7 @@ data class TotalItem(val label: String, val amount: String, val caption: String)
  * the words carry the direction, so colour never has to.
  */
 @Composable
-fun DkTotalsCard(
-    start: TotalItem,
-    end: TotalItem,
-    modifier: Modifier = Modifier,
-    hidden: Boolean = false,
-) {
+fun DkTotalsCard(start: TotalItem, end: TotalItem, modifier: Modifier = Modifier, hidden: Boolean = false) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -56,9 +51,13 @@ fun DkTotalsCard(
 }
 
 @Composable
-private fun TotalColumn(item: TotalItem, hidden: Boolean, modifier: Modifier) {
+private fun TotalColumn(item: TotalItem, hidden: Boolean, modifier: Modifier = Modifier) {
     val on = Dk.colors.onGreenCard
-    Column(modifier = modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+        modifier = modifier.semantics(mergeDescendants = true) {
+        },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         Text(item.label, style = MaterialTheme.typography.labelLarge, color = on)
         Text(
             if (hidden) HIDDEN_AMOUNT else item.amount,

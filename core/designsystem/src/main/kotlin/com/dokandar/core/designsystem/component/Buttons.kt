@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
@@ -117,21 +118,21 @@ fun DkTextButton(
 fun DkEntryButtons(
     gaveText: String,
     gotText: String,
-    onGave: () -> Unit,
-    onGot: () -> Unit,
+    onGaveClick: () -> Unit,
+    onGotClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         DkButton(
             text = gaveText,
-            onClick = onGave,
+            onClick = onGaveClick,
             modifier = Modifier.weight(1f),
             icon = DkIcons.ArrowUp,
             containerColor = Dk.colors.gave,
         )
         DkButton(
             text = gotText,
-            onClick = onGot,
+            onClick = onGotClick,
             modifier = Modifier.weight(1f),
             icon = DkIcons.ArrowDown,
             containerColor = Dk.colors.got,
@@ -154,7 +155,7 @@ fun DkFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon
 }
 
 @Composable
-private fun ButtonContent(
+private fun RowScope.ButtonContent(
     text: String,
     icon: ImageVector?,
     style: androidx.compose.ui.text.TextStyle,

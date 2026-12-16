@@ -38,7 +38,7 @@ fun DkHeroHeader(
     shopName: String,
     subtitle: String,
     amountsHidden: Boolean,
-    onToggleHidden: () -> Unit,
+    onEyeClick: () -> Unit,
     hideLabel: String,
     showLabel: String,
     modifier: Modifier = Modifier,
@@ -76,7 +76,7 @@ fun DkHeroHeader(
                 )
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Dk.colors.muted)
             }
-            IconButton(onClick = onToggleHidden) {
+            IconButton(onClick = onEyeClick) {
                 Icon(
                     imageVector = if (amountsHidden) DkIcons.EyeOff else DkIcons.Eye,
                     contentDescription = if (amountsHidden) showLabel else hideLabel,

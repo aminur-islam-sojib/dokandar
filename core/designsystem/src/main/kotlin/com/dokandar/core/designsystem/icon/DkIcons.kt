@@ -14,11 +14,15 @@ import androidx.compose.ui.unit.dp
  */
 object DkIcons {
     val Khata by lazy { icon("Khata", "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6") }
-    val Cashbox by lazy { icon("Cashbox", "M3 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8l13-4v4M16.5 14h1.5") }
+    val Cashbox by lazy {
+        icon("Cashbox", "M3 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8l13-4v4M16.5 14h1.5")
+    }
     val Stock by lazy { icon("Stock", "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9") }
     val Menu by lazy { icon("Menu", "M4 6h16M4 12h16M4 18h16") }
     val Shop by lazy { icon("Shop", "M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6") }
-    val Eye by lazy { icon("Eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z") }
+    val Eye by lazy {
+        icon("Eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z")
+    }
     val EyeOff by lazy {
         icon("EyeOff", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 4l16 16")
     }
@@ -34,18 +38,17 @@ object DkIcons {
     }
     val Lock by lazy { icon("Lock", "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") }
 
-    private fun icon(name: String, path: String, stroke: Float = 1.9f): ImageVector =
-        ImageVector.Builder(
-            name = name,
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).addPath(
-            pathData = PathParser().parsePathString(path).toNodes(),
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = stroke,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ).build()
+    private fun icon(name: String, path: String, stroke: Float = 1.9f): ImageVector = ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = PathParser().parsePathString(path).toNodes(),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = stroke,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ).build()
 }

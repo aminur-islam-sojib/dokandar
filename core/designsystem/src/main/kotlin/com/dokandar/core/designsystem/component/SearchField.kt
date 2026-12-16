@@ -30,11 +30,7 @@ import com.dokandar.core.designsystem.theme.Spacing
 
 /** Search box, 48 dp, no floating label. */
 @Composable
-fun DkSearchField(
-    state: TextFieldState,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-) {
+fun DkSearchField(state: TextFieldState, placeholder: String, modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.small
     Row(
         modifier = modifier

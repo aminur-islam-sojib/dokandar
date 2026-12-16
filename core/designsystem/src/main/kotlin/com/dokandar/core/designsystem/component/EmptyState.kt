@@ -45,7 +45,13 @@ fun DkEmptyState(
             Modifier
                 .size(width = 180.dp, height = 135.dp)
                 .then(
-                    if (illustrationLabel != null) Modifier.semantics { contentDescription = illustrationLabel } else Modifier,
+                    if (illustrationLabel !=
+                        null
+                    ) {
+                        Modifier.semantics { contentDescription = illustrationLabel }
+                    } else {
+                        Modifier
+                    },
                 ),
         )
         Text(
@@ -81,7 +87,9 @@ private fun LedgerIllustration(modifier: Modifier = Modifier) {
         )
     }
     val lines = remember {
-        path("M42 72c14-5 30-5 44 0M42 86c14-5 30-5 44 0M42 100c10-3 20-3 30 0M114 72c14-5 30-5 44 0M114 86c10-3 20-3 30 0")
+        path(
+            "M42 72c14-5 30-5 44 0M42 86c14-5 30-5 44 0M42 100c10-3 20-3 30 0M114 72c14-5 30-5 44 0M114 86c10-3 20-3 30 0",
+        )
     }
     val pencilTip = remember { path("M144 120h12l-6 12z") }
     val plus = remember { path("M160 27v14M153 34h14") }

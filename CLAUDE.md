@@ -29,9 +29,10 @@ Feature modules depend only on :core:domain and :core:designsystem.
 - Build: ./gradlew assembleDebug
 - All unit tests: ./gradlew testDebugUnitTest
 - Domain tests only: ./gradlew :core:domain:test
-- Format and lint: ./gradlew spotlessApply lint (Spotless arrives in M0.3)
+- Format and lint: ./gradlew spotlessApply lint (ktlint with Compose rules; CI=true makes lint warnings errors, as on GitHub)
 - Before every commit: ./gradlew spotlessCheck lint testDebugUnitTest
-- App screenshots (Robolectric, no emulator): ./gradlew :app:testDebugUnitTest -Pscreenshots → app/build/screenshots/
+- Screenshots (Robolectric, no emulator): ./gradlew testDebugUnitTest -Pscreenshots → <module>/build/screenshots/
+- CI: .github/workflows/ci.yml runs spotlessCheck, lint, testDebugUnitTest and assembleDebug on every PR and push to main
 
 ## Rules that must not break
 - Money is Long paisa (৳12.50 = 1250). Never Double or Float for money. Stock quantity is Long milli-units.

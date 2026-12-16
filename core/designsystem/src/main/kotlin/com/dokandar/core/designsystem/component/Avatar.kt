@@ -55,5 +55,4 @@ private const val VIRAMA = '্'
 private const val ZWJ = '‍'
 private const val ZWNJ = '‌'
 
-private fun Char.isBengaliMark(): Boolean =
-    this in 'ঁ'..'ঃ' || this == '়' || this in 'া'..'্' || this == 'ৗ'
+private fun Char.isBengaliMark(): Boolean = this in 'ঁ'..'ঃ' || this == '়' || this in 'া'..'্' || this == 'ৗ'
