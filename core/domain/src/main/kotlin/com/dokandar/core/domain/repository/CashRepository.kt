@@ -1,0 +1,39 @@
+package com.dokandar.core.domain.repository
+
+import com.dokandar.core.domain.model.CashDay
+import com.dokandar.core.domain.model.CashEntry
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
+
+/** The cashbox. Cash in hand is computed from cash entries and party entries (R-C1, R-C2). */
+interface CashRepository {
+    /** S10 for one date: in, out, sale and cash in hand at the end of it. */
+    fun observeDay(businessId: String, date: LocalDate): Flow<CashDay>
+
+    /** The day's cash entries, in creation order. */
+    fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>>
+
+    /** R-C1 at the end of [date], for the low-cash check (R-C4). [excludingPartyTxnId] / [excludingCashEntryId] leave out an entry being edited. */
+    suspend fun cashInHand(
+        businessId: String,
+        date: LocalDate,
+        excludingPartyTxnId: String? = null,
+        excludingCashEntryId: String? = null,
+    ): Long
+
+    /** True once an OPENING_CASH entry exists (R-C5). */
+    suspend fun hasOpeningCash(businessId: String): Boolean
+
+    suspend fun getEntry(entryId: String): CashEntry?
+
+    suspend fun addEntry(businessId: String, entry: CashEntry): String
+
+    suspend fun updateEntry(entry: CashEntry)
+
+    suspend fun deleteEntry(entryId: String)
+
+    suspend fun restoreEntry(entryId: String)
+
+    /** The OWNER_IN created for [entryId] by the low-cash prompt, if any (asked about on delete). */
+    suspend fun linkedOwnerIn(entryId: String): CashEntry?
+}

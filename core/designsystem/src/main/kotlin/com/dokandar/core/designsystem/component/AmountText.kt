@@ -19,7 +19,7 @@ enum class AmountTone {
     /** পেলাম, দেবো */
     Got,
 
-    /** হিসাব সমান, or a neutral figure */
+    /** হিসাব মিটে গেছে, or a neutral figure */
     Neutral,
 }
 

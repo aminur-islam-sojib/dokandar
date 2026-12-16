@@ -1,0 +1,43 @@
+package com.dokandar.core.domain.repository
+
+import com.dokandar.core.domain.model.Product
+import com.dokandar.core.domain.model.ProductLedger
+import com.dokandar.core.domain.model.ProductStock
+import com.dokandar.core.domain.model.StockMove
+import com.dokandar.core.domain.model.StockResult
+import com.dokandar.core.domain.model.StockUnit
+import kotlinx.coroutines.flow.Flow
+
+/** Products and stock moves. Quantity and value come from replaying moves (R-S1 to R-S4). */
+interface StockRepository {
+    fun observeProducts(businessId: String): Flow<List<ProductStock>>
+
+    fun observeLedger(productId: String): Flow<ProductLedger?>
+
+    fun observeUnits(businessId: String): Flow<List<StockUnit>>
+
+    /** Adds the built-in units once per business (কেজি, গ্রাম, লিটার, পিস, প্যাকেট, বস্তা, ডজন). */
+    suspend fun ensureBuiltInUnits(businessId: String)
+
+    suspend fun addUnit(businessId: String, name: String): String
+
+    suspend fun addProduct(businessId: String, name: String, unitId: String): String
+
+    suspend fun updateProduct(productId: String, name: String, unitId: String)
+
+    suspend fun deleteProduct(productId: String)
+
+    suspend fun getMove(moveId: String): StockMove?
+
+    /**
+     * Saves the move only if the product's full history still replays without going below zero
+     * (R-S6). Returns [StockResult.Ok] with the new stock, or [StockResult.Insufficient] and saves nothing.
+     */
+    suspend fun addMove(businessId: String, move: StockMove): StockResult
+
+    /** R-S4: refused (nothing saved) if the edited history would go below zero. */
+    suspend fun updateMove(move: StockMove): StockResult
+
+    /** R-S4: deleting a purchase that later sales depend on is refused. */
+    suspend fun deleteMove(moveId: String): StockResult
+}

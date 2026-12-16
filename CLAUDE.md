@@ -29,6 +29,8 @@ Feature modules depend only on :core:domain and :core:designsystem.
 - Build: ./gradlew assembleDebug
 - All unit tests: ./gradlew testDebugUnitTest
 - Domain tests only: ./gradlew :core:domain:test
+- Data tests (Room in memory under Robolectric): ./gradlew :core:data:testDebugUnitTest
+- Encryption test (needs a device or emulator): ./gradlew :core:data:connectedDebugAndroidTest
 - Format and lint: ./gradlew spotlessApply lint (ktlint with Compose rules; CI=true makes lint warnings errors, as on GitHub)
 - Before every commit: ./gradlew spotlessCheck lint testDebugUnitTest
 - Screenshots (Robolectric, no emulator): ./gradlew testDebugUnitTest -Pscreenshots → <module>/build/screenshots/
@@ -38,7 +40,8 @@ Feature modules depend only on :core:domain and :core:designsystem.
 - Money is Long paisa (৳12.50 = 1250). Never Double or Float for money. Stock quantity is Long milli-units.
 - Never store balances, cash in hand or stock value as the source of truth. Compute them with the rules in :core:domain. Any cache must be rebuildable.
 - The database is encrypted with SQLCipher; never open it without the Keystore-wrapped passphrase, and never write a plain copy anywhere except into a backup zip.
-- Soft delete only (deletedAt). Write an edit_log row in the same transaction as every edit or delete.
+- Soft delete only (deletedAt). Write an edit_log row in the same transaction as every edit or delete (db.withTransaction + logChange).
+- SQL totals in DAOs (party_balances, cash in hand, day breakdown, stock quantity) must match the rules in :core:domain; the tests in core/data check them against each other.
 - Every Room schema change: bump the version, add a Migration and its test, commit the exported schema. Never use fallbackToDestructiveMigration.
 - No hard-coded user-facing text. Strings go in values/strings.xml (Bangla, default) and values-en/strings.xml.
 - Colours only through DokandarColors or MaterialTheme, never Color(0x…) in feature code.

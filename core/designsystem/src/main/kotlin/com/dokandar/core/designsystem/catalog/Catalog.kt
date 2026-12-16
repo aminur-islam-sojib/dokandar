@@ -84,7 +84,7 @@ internal fun CatalogPartyRows() {
         HorizontalDivider(color = Dk.colors.line)
         SampleRow("প্রাণ", "সাপ্লায়ার · ১৫ ডিসে", "৳৩০০", "দেবো", AmountTone.Got)
         HorizontalDivider(color = Dk.colors.line)
-        SampleRow("করিম", "কাস্টমার · ১০ ডিসে", "৳০", "হিসাব সমান", AmountTone.Neutral)
+        SampleRow("করিম", "কাস্টমার · ১০ ডিসে", "৳০", "হিসাব মিটে গেছে", AmountTone.Neutral)
     }
 }
 
