@@ -7,5 +7,6 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.activity.compose)
     testImplementation(libs.kotlinx.coroutines.test)
 }

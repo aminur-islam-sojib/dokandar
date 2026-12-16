@@ -13,6 +13,18 @@ import com.dokandar.core.domain.model.PartyType
  */
 fun defaultOpeningSign(type: PartyType): Long = if (type == PartyType.SUPPLIER) 1 else -1
 
+/** R-P2 as the S05 chips show it: আমি পাবো for a customer, আমি দেবো for a supplier. */
+fun defaultOpeningSide(type: PartyType): BalanceSide = if (type ==
+    PartyType.SUPPLIER
+) {
+    BalanceSide.DEBO
+} else {
+    BalanceSide.PABO
+}
+
+/** S05: the typed amount (≥ 0) with the chosen chip, as the signed value stored on the party. */
+fun signedOpening(paisa: Long, side: BalanceSide): Long = if (side == BalanceSide.PABO) -paisa else paisa
+
 /** R-P1: opening + Σ পেলাম − Σ দিলাম. > 0 = দেবো, < 0 = পাবো, 0 = settled. */
 fun partyBalance(opening: Long, txns: List<PartyTxn>): Long = opening + txns.sumOf { it.got - it.gave }
 

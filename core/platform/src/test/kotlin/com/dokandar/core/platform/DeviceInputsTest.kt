@@ -1,0 +1,110 @@
+package com.dokandar.core.platform
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import androidx.test.core.app.ApplicationProvider
+import com.dokandar.core.domain.repository.PickedContact
+import com.dokandar.core.domain.rules.Limits
+import java.io.File
+import kotlin.random.Random
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Stands in for the contacts provider row the system picker hands back. */
+class FakePickedRowProvider : ContentProvider() {
+    override fun onCreate() = true
+
+    override fun query(
+        uri: Uri,
+        projection: Array<out String>?,
+        s: String?,
+        a: Array<out String>?,
+        o: String?,
+    ): Cursor = MatrixCursor(arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER)).apply {
+        when (uri.lastPathSegment) {
+            "1" -> addRow(arrayOf("রহিম ভাই", "+880 1711-000000"))
+            "2" -> addRow(arrayOf<Any?>(" ", null))
+        }
+    }
+
+    override fun getType(uri: Uri): String? = null
+
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
+
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DeviceInputsTest {
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    @Test
+    fun contactReaderReadsNameAndNumberFromThePickedRow() = runBlocking {
+        Robolectric.setupContentProvider(FakePickedRowProvider::class.java, "test.picked")
+        val reader = AndroidContactReader(context)
+        assertEquals(PickedContact("রহিম ভাই", "+880 1711-000000"), reader.read("content://test.picked/data/1"))
+        assertEquals(PickedContact(null, null), reader.read("content://test.picked/data/2"))
+        assertNull(reader.read("content://test.picked/data/9"))
+        assertNull(reader.read("content://nobody.here/1"))
+    }
+
+    @Test
+    fun bigNoisyPhotoIsScaledAndCompressedUnder300Kb() = runBlocking {
+        val random = Random(7)
+        val big = Bitmap.createBitmap(3000, 2000, Bitmap.Config.ARGB_8888)
+        big.setPixels(IntArray(3000 * 2000) { random.nextInt() or (0xFF shl 24) }, 0, 3000, 0, 0, 3000, 2000)
+        val source = File(context.cacheDir, "picked.png").apply {
+            outputStream().use { big.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+        val store = AndroidPhotoStore(context)
+        val relative = checkNotNull(store.import(Uri.fromFile(source).toString()))
+        assertTrue(relative, relative.startsWith("photos/") && relative.endsWith(".jpg"))
+        val saved = File(store.file(relative))
+        assertTrue("${saved.length()} bytes", saved.length() <= Limits.MAX_PHOTO_BYTES)
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(saved.path, opts)
+        assertTrue("${opts.outWidth}×${opts.outHeight}", maxOf(opts.outWidth, opts.outHeight) <= 1280)
+        // Aspect ratio kept.
+        assertEquals(1.5f, opts.outWidth.toFloat() / opts.outHeight, 0.02f)
+    }
+
+    @Test
+    fun smallPhotoKeepsItsSize() = runBlocking {
+        val small = Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF04765F.toInt()) }
+        val source = File(context.cacheDir, "small.jpg").apply {
+            outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        }
+        val store = AndroidPhotoStore(context)
+        val relative = store.import(Uri.fromFile(source).toString())!!
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(store.file(relative), opts)
+        assertEquals(400, opts.outWidth)
+        assertEquals(300, opts.outHeight)
+    }
+
+    @Test
+    fun unreadablePhotoGivesNull() = runBlocking {
+        val notImage = File(context.cacheDir, "note.txt").apply { writeText("hello") }
+        assertNull(AndroidPhotoStore(context).import(Uri.fromFile(notImage).toString()))
+        assertNull(AndroidPhotoStore(context).import(Uri.fromFile(File(context.cacheDir, "missing.jpg")).toString()))
+    }
+}

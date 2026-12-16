@@ -10,6 +10,9 @@ import com.dokandar.app.debug.openDebugMenu
 import com.dokandar.feature.cashbox.navigation.cashboxHome
 import com.dokandar.feature.khata.navigation.KhataHome
 import com.dokandar.feature.khata.navigation.khataHome
+import com.dokandar.feature.khata.navigation.openNewParty
+import com.dokandar.feature.khata.navigation.openParty
+import com.dokandar.feature.khata.navigation.partyScreens
 import com.dokandar.feature.settings.navigation.menuHome
 import com.dokandar.feature.settings.onboarding.ShopSetup
 import com.dokandar.feature.settings.onboarding.Welcome
@@ -34,7 +37,8 @@ fun DokandarNavHost(navController: NavHostController, startWithOnboarding: Boole
                 }
             },
         )
-        khataHome()
+        khataHome(onAddPartyClick = navController::openNewParty, onPartyClick = navController::openParty)
+        partyScreens(navController)
         cashboxHome()
         stockHome()
         menuHome(onDebugClick = if (DEBUG_TOOLS) navController::openDebugMenu else null)

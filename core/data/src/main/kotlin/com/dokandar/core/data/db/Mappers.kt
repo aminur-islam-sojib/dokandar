@@ -27,6 +27,7 @@ internal fun PartyEntity.toDomain() = Party(
     phone = phone,
     openingAmount = openingAmount,
     openingDate = openingDate.toDate(),
+    photoPath = photoPath,
     archived = archived,
     createdAt = createdAt,
 )

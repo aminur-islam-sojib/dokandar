@@ -558,6 +558,8 @@ class PartyLedgerViewModel @Inject constructor(
 
 Each screen has a route wrapper (`PartyLedgerRoute`) that gets the ViewModel with `hiltViewModel()`, collects state with `collectAsStateWithLifecycle()` and forwards effects. The stateless `PartyLedgerScreen(state, onEvent)` gets `@Preview`s in light and dark. Hide-amounts (F14) is an app-wide in-memory `PrivacyState` (`StateFlow<Boolean>`). It is not persisted, so it resets when the app process ends. Since M2.2 it lives in `:core:domain` (`repository/PrivacyState`, with `InMemoryPrivacyState`) and `:core:data` provides it as a singleton; `NowMillis` also moved to `:core:domain` (`util/Clock.kt`) so ViewModels can show "৫ মিনিট আগে" with a test-controlled clock.
 
+**M2.3 party form.** `rules/Validation.kt` gained `parseMoney` (Bangla or English digits, commas and ৳ dropped, at most two decimals, R-L1 limit) and `PartyRules.kt` `defaultOpeningSide` / `signedOpening` (R-P2). S05 reads its route argument with `SavedStateHandle.get("partyId")` instead of `toRoute()` so its ViewModel tests run on the plain JVM. The opening chip follows the party type until the owner taps a chip. A new party opens its S06 in place of the form; an edit returns to S06. S06 in M2.3 is the minimum the flow needs (balance header, lines newest first with the শুরু line last); M3.1 completes it.
+
 **M2.2 খাতা home.** Search, chips, sort and counts are pure functions in `rules/PartyList.kt` (`partyList`, `matchesQuery`, `partyCounts`), unit-tested. Search matches the name (any case, Bangla or English digits) or, for a digits-only query, the phone (spaces, dashes and a leading +88/88 ignored); results follow every keystroke with no debounce. Counts are always the whole khata's, not the filtered list's. The list is one `LazyColumn` (header, controls, then rows keyed by party ID) so the totals scroll away on small phones. "Last activity" is the latest entry's `createdAt`, as in the `party_balances` view, so seed data reads "এখন". The add button and row taps show a "next update" note until S05 (M2.3) and S06 (M2.4) are wired through `khataHome(onAddPartyClick, onPartyClick)`.
 
 ## Feature implementation notes
@@ -582,13 +584,14 @@ Everything below runs on the phone with Android's own APIs, except Google Drive.
 
 ### Contact picker (F02)
 
-Launch `Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)` through `ActivityResultContracts.StartActivityForResult`. The result URI points at one phone row, and the app gets temporary read access to it. Query `DISPLAY_NAME` and `NUMBER` from that URI. The manifest does not declare `READ_CONTACTS`.
+Launch `Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)` through `ActivityResultContracts.StartActivityForResult`. The result URI points at one phone row, and the app gets temporary read access to it. Query `DISPLAY_NAME` and `NUMBER` from that URI. The manifest does not declare `READ_CONTACTS`. Implemented in M2.3 as `AndroidContactReader` behind `ContactReader` (`:core:domain`); a picked number that parses as a BD mobile is filled in normalised, anything else as picked for the owner to fix. `ManifestPermissionsTest` checks the merged manifest has no contacts or camera permission.
 
 ### Photos (F03)
 
 - Gallery: `ActivityResultContracts.PickVisualMedia(ImageOnly)` (the Photo Picker; Google Play services backports it to older Android versions). Camera: `ActivityResultContracts.TakePicture` into a `FileProvider` URI in `cacheDir`. Don't declare `CAMERA` in the MVP; the camera app handles it.
 - Compress: decode with `inSampleSize` to at most 1280 px on the long edge, then save as JPEG, stepping quality from 80 down to 50 until the file is ≤ 300 KB. Save to `filesDir/photos/<uuid>.jpg` and store the relative path.
 - A photo file is deleted only when the purge worker removes its entry, never on soft delete.
+- M2.3: `AndroidPhotoStore` behind `PhotoStore` does the compression above; images still over 300 KB at quality 50 are scaled down by 0.8 and tried again. The party form (S05) uses the Photo Picker only; the camera comes with the entry form in M3.2. EXIF rotation is not applied yet.
 
 ### Backup file (F18)
 

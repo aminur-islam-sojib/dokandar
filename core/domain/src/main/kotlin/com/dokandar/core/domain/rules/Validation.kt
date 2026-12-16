@@ -1,6 +1,7 @@
 package com.dokandar.core.domain.rules
 
 import com.dokandar.core.domain.model.MILLI_PER_UNIT
+import com.dokandar.core.domain.model.PAISA_PER_TAKA
 import kotlinx.datetime.LocalDate
 
 /** R-L1 limits. */
@@ -34,6 +35,8 @@ enum class InputError {
     NAME_TOO_LONG,
     NOTE_TOO_LONG,
     PHONE_INVALID,
+    AMOUNT_INVALID,
+    AMOUNT_TOO_MANY_DECIMALS,
 }
 
 /** R-D1: entries may not be dated after the phone's today. */
@@ -143,4 +146,31 @@ fun parseQuantity(input: String): QtyParse {
         milli > Limits.MAX_QTY_MILLI -> QtyParse.Error(InputError.QTY_TOO_LARGE)
         else -> QtyParse.Ok(milli)
     }
+}
+
+/** Result of reading a typed taka amount. */
+sealed interface MoneyParse {
+    /** Nothing typed. */
+    data object Empty : MoneyParse
+
+    data class Ok(val paisa: Long) : MoneyParse
+
+    data class Error(val error: InputError) : MoneyParse
+}
+
+/**
+ * R-M1 / R-L1: read "450", "৪৫০.৫০", "1,200" or "৳১,২০০" as paisa. Commas, spaces and the ৳ sign are
+ * dropped; a third decimal, a minus sign, letters and amounts over ৳10 crore are refused.
+ */
+fun parseMoney(input: String): MoneyParse {
+    val s = input.filterNot { it == ',' || it == ' ' || it == '৳' }
+        .map { c -> if (c in '০'..'৯') '0' + (c - '০') else c }.joinToString("")
+    if (s.isEmpty()) return MoneyParse.Empty
+    if (!Regex("""\d+(\.\d*)?|\.\d+""").matches(s)) return MoneyParse.Error(InputError.AMOUNT_INVALID)
+    val whole = s.substringBefore('.').ifEmpty { "0" }.trimStart('0').ifEmpty { "0" }
+    val frac = s.substringAfter('.', "")
+    if (frac.length > 2) return MoneyParse.Error(InputError.AMOUNT_TOO_MANY_DECIMALS)
+    if (whole.length > 9) return MoneyParse.Error(InputError.AMOUNT_TOO_LARGE)
+    val paisa = whole.toLong() * PAISA_PER_TAKA + frac.padEnd(2, '0').toLong()
+    return checkAmount(paisa)?.let { MoneyParse.Error(it) } ?: MoneyParse.Ok(paisa)
 }

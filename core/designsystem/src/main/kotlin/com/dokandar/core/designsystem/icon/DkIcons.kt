@@ -41,6 +41,18 @@ object DkIcons {
         icon("CloudUpload", "M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 12v8M9 15l3-3 3 3")
     }
     val Lock by lazy { icon("Lock", "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") }
+    val Close by lazy { icon("Close", "M6 6l12 12M18 6L6 18") }
+    val Contacts by lazy {
+        icon(
+            "Contacts",
+            "M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 16a4 4 0 0 1 8 0M21 7v2M21 13v2",
+        )
+    }
+    val Camera by lazy {
+        icon("Camera", "M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z")
+    }
+    val Edit by lazy { icon("Edit", "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4") }
+    val Warning by lazy { icon("Warning", "M12 3l10 18H2zM12 10v5M12 18v.5") }
 
     private fun icon(name: String, path: String, stroke: Float = 1.9f): ImageVector = ImageVector.Builder(
         name = name,

@@ -24,6 +24,8 @@ data class Party(
     /** Signed like a balance: > 0 = আমি দেবো, < 0 = আমি পাবো (R-P2). */
     val openingAmount: Long = 0,
     val openingDate: LocalDate,
+    /** Relative to filesDir, such as "photos/<uuid>.jpg" (tech spec §Photos). */
+    val photoPath: String? = null,
     val archived: Boolean = false,
     val createdAt: Long = 0,
 )
