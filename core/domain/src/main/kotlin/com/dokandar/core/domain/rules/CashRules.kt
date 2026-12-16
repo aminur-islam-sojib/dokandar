@@ -60,6 +60,12 @@ fun cashDay(entries: List<CashEntry>, moves: List<CashMove>, date: LocalDate): C
  */
 fun shortfall(cashAtEndOfEntryDate: Long, outAmount: Long): Long = (outAmount - cashAtEndOfEntryDate).coerceAtLeast(0)
 
+/** R-C4: how much a cash entry takes out of the drawer; 0 for money coming in. */
+fun cashOutAmount(kind: CashKind, amount: Long): Long = (-cashEffect(kind, amount)).coerceAtLeast(0)
+
+/** R-C4: how much a party entry takes out of the drawer: a supplier দিলাম; 0 otherwise. */
+fun cashOutAmount(type: PartyType, gave: Long, got: Long): Long = (-cashEffect(type, gave, got)).coerceAtLeast(0)
+
 /** Which S10 row a cash entry belongs to (R-C2). A signed ADJUSTMENT goes in or out by its sign. */
 fun cashRow(entry: CashEntry): CashRow = when (entry.kind) {
     CashKind.OPENING_CASH -> CashRow.OPENING

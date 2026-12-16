@@ -44,6 +44,13 @@ interface CashRepository {
 
     suspend fun restoreEntry(entryId: String)
 
+    /**
+     * R-C4 "হ্যাঁ, মালিক দিল": a মালিক দিল of [amount] on [date], linked to the cash or party entry
+     * [linkedEntryId] that needed it. If that entry already has one (it was edited and came up
+     * short again), that one grows by [amount] instead, so an entry never has two. Returns its ID.
+     */
+    suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate): String
+
     /** The OWNER_IN created for [entryId] by the low-cash prompt, if any (asked about on delete). */
     suspend fun linkedOwnerIn(entryId: String): CashEntry?
 }

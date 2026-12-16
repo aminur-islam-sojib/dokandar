@@ -10,4 +10,10 @@
     <!-- DkPastDatePickerDialog -->
     <string name="dk_date_ok">ঠিক আছে</string>
     <string name="dk_date_cancel">বাতিল</string>
+    <!-- DkLowCashDialog (S12, R-C4) -->
+    <string name="dk_low_cash_title">ক্যাশে টাকা কম</string>
+    <string name="dk_low_cash_body">ক্যাশবক্সে আছে %1$s, দিচ্ছেন %2$s। বাকি %3$s কি আপনি নিজে দিয়েছেন?</string>
+    <string name="dk_low_cash_hint">“হ্যাঁ” দিলে ক্যাশবক্সে “মালিক দিল %1$s” নিজে থেকেই যোগ হবে।</string>
+    <string name="dk_low_cash_yes">হ্যাঁ, মালিক দিল</string>
+    <string name="dk_low_cash_no">না, তবুও সেভ করুন</string>
 </resources>

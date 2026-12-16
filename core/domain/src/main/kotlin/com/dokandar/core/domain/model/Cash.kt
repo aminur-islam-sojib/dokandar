@@ -91,3 +91,6 @@ data class CashDayBreakdown(
 ) {
     fun amount(row: CashRow): Long = rows[row] ?: 0
 }
+
+/** R-C4: S12's figures. [cashInHand] is the date's closing cash without the entry, and may be below zero. */
+data class LowCash(val cashInHand: Long, val outAmount: Long, val shortfall: Long)

@@ -73,6 +73,7 @@ abstract class OnboardingFlowBase(theme: String) : AppTest(theme) {
     @Test
     fun choosingEnglishSwitchesEveryLabel() {
         launch()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("শুরু করি")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("শুরু করি").assertIsDisplayed()
         compose.onNodeWithText("English").performClick()
         compose.waitUntil(5_000) { languages.pending == AppLanguage.ENGLISH }

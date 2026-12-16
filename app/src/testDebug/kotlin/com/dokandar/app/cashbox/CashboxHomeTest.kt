@@ -106,6 +106,9 @@ abstract class CashboxHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("৳১,৫০০").assertIsDisplayed()
         compose.onNodeWithText("সেভ করুন").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag(CASHBOX_OPENING_TAG).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag(cashRowTag(CashRow.OPENING)).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag(cashRowTag(CashRow.OPENING)).assertTextEquals("৳১,৫০০")
         compose.onNodeWithText("শুরুর ক্যাশ").assertIsDisplayed()
         shot("s10-today")

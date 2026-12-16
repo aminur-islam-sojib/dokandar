@@ -6,8 +6,12 @@ import androidx.lifecycle.SavedStateHandle
 import com.dokandar.core.domain.model.AppLanguage
 import com.dokandar.core.domain.model.AppSettings
 import com.dokandar.core.domain.model.Business
+import com.dokandar.core.domain.model.CashDay
+import com.dokandar.core.domain.model.CashDayBreakdown
+import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.DigitsMode
 import com.dokandar.core.domain.model.HomeTotals
+import com.dokandar.core.domain.model.LowCash
 import com.dokandar.core.domain.model.Party
 import com.dokandar.core.domain.model.PartyBalance
 import com.dokandar.core.domain.model.PartyLedger
@@ -17,9 +21,11 @@ import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
 import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
+import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PhotoStore
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.CalcOp
 import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
@@ -124,9 +130,50 @@ private class FakePhotos : PhotoStore {
     override suspend fun delete(relativePath: String) = Unit
 }
 
+/** Only what S07 uses: R-C4's cash check and the linked মালিক দিল. */
+private class FakeCash : CashRepository {
+    /** Plenty, so the low-cash prompt stays away unless a test lowers it. */
+    var inHand = 100_000_000L
+    var excluded: String? = null
+    val covered = mutableListOf<Triple<String, Long, LocalDate>>()
+    override suspend fun cashInHand(
+        businessId: String,
+        date: LocalDate,
+        excludingPartyTxnId: String?,
+        excludingCashEntryId: String?,
+    ): Long {
+        excluded = excludingPartyTxnId
+        return inHand
+    }
+    override suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate) =
+        "owner-in".also { covered += Triple(linkedEntryId, amount, date) }
+    override fun observeDay(businessId: String, date: LocalDate): Flow<CashDay> = emptyFlow()
+    override fun observeBreakdown(businessId: String, date: LocalDate): Flow<CashDayBreakdown> = emptyFlow()
+    override suspend fun setOpeningCash(businessId: String, amount: Long, date: LocalDate) = false
+    override fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>> = emptyFlow()
+    override suspend fun hasOpeningCash(businessId: String) = true
+    override suspend fun getEntry(entryId: String): CashEntry? = null
+    override suspend fun addEntry(businessId: String, entry: CashEntry): String = error("unused")
+    override suspend fun updateEntry(entry: CashEntry) = Unit
+    override suspend fun deleteEntry(entryId: String) = Unit
+    override suspend fun restoreEntry(entryId: String) = Unit
+    override suspend fun linkedOwnerIn(entryId: String): CashEntry? = null
+}
+
+/** Runs the block at once; counts how many writes shared one transaction. */
+private class FakeTransactions : TransactionRunner {
+    var runs = 0
+    override suspend fun <T> run(block: suspend () -> T): T {
+        runs++
+        return block()
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class EntryFormViewModelTest {
     private val parties = FakeParties()
+    private val cash = FakeCash()
+    private val transactions = FakeTransactions()
     private val photos = FakePhotos()
 
     @Before
@@ -144,6 +191,8 @@ class EntryFormViewModelTest {
             },
         ),
         parties,
+        cash,
+        transactions,
         FakeBusinesses(),
         FakeSettings(),
         photos,
@@ -279,5 +328,73 @@ class EntryFormViewModelTest {
         val vm = form()
         vm.delete()
         assertTrue(parties.deleted.isEmpty())
+    }
+
+    @Test
+    fun supplierPaymentWithEmptyDrawerAsksFirstAndYesAddsOwnerIn() = runTest {
+        // M4.2 done-when: cash ৳0, a ৳1,000 supplier payment.
+        cash.inHand = 0
+        val vm = form()
+        vm.type("1000")
+        vm.save()
+        assertEquals(LowCash(cashInHand = 0, outAmount = 100_000, shortfall = 100_000), vm.state.value.lowCash)
+        assertTrue(parties.added.isEmpty())
+        assertFalse(vm.state.value.saving)
+
+        vm.coverWithOwnerIn()
+        assertEquals("new", vm.saved.first())
+        assertNull(vm.state.value.lowCash)
+        assertEquals(100_000L, parties.added.single().gave)
+        assertEquals(listOf(Triple("new", 100_000L, TODAY)), cash.covered)
+        assertEquals(1, transactions.runs)
+    }
+
+    @Test
+    fun partOfThePaymentInTheDrawerAsksOnlyForTheRest() = runTest {
+        cash.inHand = 60_000
+        val vm = form()
+        vm.type("1000")
+        vm.save()
+        assertEquals(40_000L, vm.state.value.lowCash?.shortfall)
+        vm.saveDespiteLowCash()
+        assertEquals("new", vm.saved.first())
+        assertTrue(cash.covered.isEmpty())
+        assertEquals(1, parties.added.size)
+    }
+
+    @Test
+    fun dismissingTheLowCashPromptSavesNothing() = runTest {
+        cash.inHand = 0
+        val vm = form()
+        vm.type("1000")
+        vm.save()
+        vm.dismissLowCash()
+        assertNull(vm.state.value.lowCash)
+        assertTrue(parties.added.isEmpty())
+        assertTrue(cash.covered.isEmpty())
+        assertEquals("1000", vm.state.value.gaveExpr)
+    }
+
+    @Test
+    fun goodsOnCreditTouchNoCash() = runTest {
+        cash.inHand = 0
+        val vm = form(focusGot = true)
+        vm.type("500")
+        vm.save()
+        assertNull(vm.state.value.lowCash)
+        assertEquals("new", vm.saved.first())
+    }
+
+    @Test
+    fun editingLeavesTheEntryItselfOutOfTheCheck() = runTest {
+        cash.inHand = 50_000
+        val vm = form(txnId = "t1")
+        vm.save()
+        assertEquals("t1", cash.excluded)
+        // ৳1,000 out of a drawer of ৳500 without it.
+        assertEquals(50_000L, vm.state.value.lowCash?.shortfall)
+        vm.coverWithOwnerIn()
+        assertEquals("t1", vm.saved.first())
+        assertEquals(listOf(Triple("t1", 50_000L, LocalDate(2026, 12, 15))), cash.covered)
     }
 }

@@ -157,4 +157,39 @@ class CashRepositoryTest : DbTest() {
         assertEquals(0L, cash.cashInHand(SHOP, day(6)))
         assertEquals(CashKind.OPENING_CASH, cash.observeEntries(SHOP, day(5)).first().single().kind)
     }
+
+    @Test
+    fun coverShortfallAddsOneLinkedOwnerInAndGrowsIt() = runTest {
+        val pran = parties.addParty(SHOP, Party("", PartyType.SUPPLIER, "প্রাণ", openingDate = day(1)))
+        val payment = parties.addTxn(SHOP, PartyTxn("", pran, gave = 100_000, got = 0, day(2), 0))
+        val first = cash.coverShortfall(SHOP, payment, 100_000, day(2))
+        assertEquals(0L, cash.cashInHand(SHOP, day(2)))
+        assertEquals(
+            CashEntry(first, CashKind.OWNER_IN, 100_000, day(2), 0, linkedEntryId = payment),
+            cash.linkedOwnerIn(payment)?.copy(createdAt = 0),
+        )
+
+        // The payment is edited up to ৳1,500 and comes up ৳500 short: the same মালিক দিল grows.
+        val again = cash.coverShortfall(SHOP, payment, 50_000, day(2))
+        assertEquals(first, again)
+        assertEquals(150_000L, cash.linkedOwnerIn(payment)?.amount)
+        assertEquals(1, cash.observeEntries(SHOP, day(2)).first().size)
+    }
+
+    @Test
+    fun transactionRunnerRollsBackBothRepositories() = runTest {
+        val runner = com.dokandar.core.data.repository.RoomTransactionRunner(db)
+        val pran = parties.addParty(SHOP, Party("", PartyType.SUPPLIER, "প্রাণ", openingDate = day(1)))
+        val failed = runCatching {
+            runner.run {
+                val id = parties.addTxn(SHOP, PartyTxn("", pran, gave = 100_000, got = 0, day(2), 0))
+                cash.coverShortfall(SHOP, id, 100_000, day(2))
+                error("crash before the end")
+            }
+        }
+        assertTrue(failed.isFailure)
+        assertEquals(0L, cash.cashInHand(SHOP, day(2)))
+        assertEquals(0, cash.observeEntries(SHOP, day(2)).first().size)
+        assertEquals(0, parties.observeLedger(pran).first()?.rows?.size ?: 0)
+    }
 }

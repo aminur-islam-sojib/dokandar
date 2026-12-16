@@ -71,6 +71,22 @@ class CashRulesTest {
         assertEquals(tk(1_000), shortfall(cashAtEndOfEntryDate = 0, outAmount = tk(1_000)))
         assertEquals(tk(400), shortfall(cashAtEndOfEntryDate = tk(600), outAmount = tk(1_000)))
         assertEquals(0L, shortfall(cashAtEndOfEntryDate = tk(1_000), outAmount = tk(1_000)))
+        // A drawer already below zero: মালিক দিল brings it back to exactly ৳0.
+        assertEquals(tk(1_200), shortfall(cashAtEndOfEntryDate = -tk(200), outAmount = tk(1_000)))
+    }
+
+    @Test
+    fun `R-C4 only money leaving the drawer is checked`() {
+        assertEquals(tk(50), cashOutAmount(CashKind.CASH_PURCHASE, tk(50)))
+        assertEquals(tk(50), cashOutAmount(CashKind.EXPENSE, tk(50)))
+        assertEquals(tk(50), cashOutAmount(CashKind.OWNER_OUT, tk(50)))
+        assertEquals(tk(50), cashOutAmount(CashKind.ADJUSTMENT, -tk(50)))
+        assertEquals(0L, cashOutAmount(CashKind.CASH_SALE, tk(50)))
+        assertEquals(0L, cashOutAmount(CashKind.OWNER_IN, tk(50)))
+        assertEquals(0L, cashOutAmount(CashKind.OPENING_CASH, tk(50)))
+        assertEquals(tk(1_000), cashOutAmount(PartyType.SUPPLIER, gave = tk(1_000), got = tk(1_200)))
+        assertEquals(0L, cashOutAmount(PartyType.SUPPLIER, gave = 0, got = tk(1_200)))
+        assertEquals(0L, cashOutAmount(PartyType.CUSTOMER, gave = tk(500), got = 0))
     }
 
     @Test

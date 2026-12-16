@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkConfirmDialog
 import com.dokandar.core.designsystem.component.DkKeypad
+import com.dokandar.core.designsystem.component.DkLowCashDialog
 import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
 import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextField
@@ -169,6 +170,16 @@ fun EntryFormRoute(
             ),
         )
         DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 320.dp))
+        state.lowCash?.let { low ->
+            DkLowCashDialog(
+                cashInHand = (if (low.cashInHand < 0) "−" else "") + BnFormat.money(low.cashInHand, state.bangla),
+                amount = BnFormat.money(low.outAmount, state.bangla),
+                shortfall = BnFormat.money(low.shortfall, state.bangla),
+                onOwnerIn = viewModel::coverWithOwnerIn,
+                onSaveAnyway = viewModel::saveDespiteLowCash,
+                onDismiss = viewModel::dismissLowCash,
+            )
+        }
     }
 }
 

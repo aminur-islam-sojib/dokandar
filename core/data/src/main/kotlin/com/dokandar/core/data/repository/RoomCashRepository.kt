@@ -118,5 +118,19 @@ internal class RoomCashRepository @Inject constructor(
         db.logChange(CASH, entryId, EditAction.RESTORE, CashEntryEntity.serializer(), old, at)
     }
 
+    override suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate) =
+        db.withTransaction {
+            val existing = dao.linkedTo(linkedEntryId)?.toDomain()
+            if (existing == null) {
+                addEntry(
+                    businessId,
+                    CashEntry("", CashKind.OWNER_IN, amount, date, createdAt = 0, linkedEntryId = linkedEntryId),
+                )
+            } else {
+                updateEntry(existing.copy(amount = existing.amount + amount))
+                existing.id
+            }
+        }
+
     override suspend fun linkedOwnerIn(entryId: String): CashEntry? = dao.linkedTo(entryId)?.toDomain()
 }

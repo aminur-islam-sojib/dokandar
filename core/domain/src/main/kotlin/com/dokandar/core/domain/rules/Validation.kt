@@ -94,15 +94,19 @@ fun validatePartyTxn(gave: Long, got: Long, date: LocalDate, today: LocalDate, n
         ?: checkEntryDate(date, today)
         ?: checkNote(note)
 
-/** A cash entry. [signed] is true only for ADJUSTMENT, which may be negative. */
+/**
+ * A cash entry. [signed] is true only for ADJUSTMENT, which may be negative; [zeroAllowed] only for
+ * the opening count (R-C5), where an empty drawer is ৳0.
+ */
 fun validateCashEntry(
     amount: Long,
     date: LocalDate,
     today: LocalDate,
     note: String? = null,
     signed: Boolean = false,
+    zeroAllowed: Boolean = false,
 ): InputError? = (if (signed) checkAmount(kotlin.math.abs(amount)) else checkAmount(amount))
-    ?: (if (amount == 0L) InputError.AMOUNT_ZERO else null)
+    ?: (if (amount == 0L && !zeroAllowed) InputError.AMOUNT_ZERO else null)
     ?: checkEntryDate(date, today)
     ?: checkNote(note)
 

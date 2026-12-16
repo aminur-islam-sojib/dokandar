@@ -14,6 +14,7 @@ import com.dokandar.core.data.repository.RoomCashRepository
 import com.dokandar.core.data.repository.RoomPartyRepository
 import com.dokandar.core.data.repository.RoomRecycleBinRepository
 import com.dokandar.core.data.repository.RoomStockRepository
+import com.dokandar.core.data.repository.RoomTransactionRunner
 import com.dokandar.core.data.security.DatabaseKeyStore
 import com.dokandar.core.data.settings.DataStoreSettingsRepository
 import com.dokandar.core.data.util.NewId
@@ -26,6 +27,7 @@ import com.dokandar.core.domain.repository.PrivacyState
 import com.dokandar.core.domain.repository.RecycleBinRepository
 import com.dokandar.core.domain.repository.SettingsRepository
 import com.dokandar.core.domain.repository.StockRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.util.NowMillis
 import com.dokandar.core.domain.util.SystemNow
 import dagger.Binds
@@ -87,6 +89,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun settings(impl: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun transactions(impl: RoomTransactionRunner): TransactionRunner
 
     companion object {
         /** F14: one in-memory switch for every tab, gone when the process ends (US-16). */

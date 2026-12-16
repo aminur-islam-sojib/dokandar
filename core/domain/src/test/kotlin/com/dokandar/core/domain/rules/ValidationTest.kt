@@ -43,6 +43,8 @@ class ValidationTest {
         assertEquals(InputError.AMOUNT_ZERO, validateCashEntry(0, today, today))
         assertEquals(InputError.AMOUNT_NEGATIVE, validateCashEntry(-5, today, today))
         assertNull(validateCashEntry(-5, today, today, signed = true))
+        // R-C5: the opening count may be ৳0.
+        assertNull(validateCashEntry(0, today, today, zeroAllowed = true))
     }
 
     @Test

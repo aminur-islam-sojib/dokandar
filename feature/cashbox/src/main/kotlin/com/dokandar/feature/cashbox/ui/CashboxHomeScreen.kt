@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,7 +64,6 @@ import com.dokandar.core.domain.rules.CalcResult
 import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
 import com.dokandar.feature.cashbox.R
-import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /** Test tags for UI tests. */
@@ -82,14 +80,16 @@ const val CASHBOX_OPENING_AMOUNT_TAG = "cashbox_opening_amount"
 /** Tag of one breakdown row's amount. */
 fun cashRowTag(row: CashRow) = "cashbox_row_${row.name.lowercase()}"
 
-/** S10 route. The ক্যাশ এন্ট্রি button shows a "next update" note until S11 (M4.2). */
+/** S10 route. [onAddEntry] opens S11 for the date on screen. */
 @Composable
-fun CashboxHomeRoute(modifier: Modifier = Modifier, viewModel: CashboxHomeViewModel = hiltViewModel()) {
+fun CashboxHomeRoute(
+    onAddEntry: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CashboxHomeViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val opening by viewModel.opening.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val nextStep = stringResource(R.string.cashbox_next_step)
     Box(modifier.fillMaxSize()) {
         CashboxHomeScreen(
             state = state,
@@ -97,7 +97,7 @@ fun CashboxHomeRoute(modifier: Modifier = Modifier, viewModel: CashboxHomeViewMo
             onPreviousDay = viewModel::previousDay,
             onNextDay = viewModel::nextDay,
             onPickDate = viewModel::setDate,
-            onEntryClick = { scope.launch { snackbar.showSnackbar(nextStep) } },
+            onEntryClick = { (state as? CashboxUiState.Ready)?.let { onAddEntry(it.date) } },
         )
         DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
         val prompt = opening

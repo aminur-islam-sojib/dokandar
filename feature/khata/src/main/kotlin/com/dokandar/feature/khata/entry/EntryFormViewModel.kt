@@ -7,17 +7,22 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dokandar.core.domain.model.LowCash
 import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.useBanglaDigits
 import com.dokandar.core.domain.repository.BusinessRepository
+import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PhotoStore
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.CalcResult
 import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
+import com.dokandar.core.domain.rules.cashOutAmount
 import com.dokandar.core.domain.rules.checkEntryDate
+import com.dokandar.core.domain.rules.shortfall
 import com.dokandar.core.domain.rules.validatePartyTxn
 import com.dokandar.core.domain.util.NowMillis
 import com.dokandar.feature.khata.navigation.AddEditEntry
@@ -63,6 +68,8 @@ data class EntryFormUiState(
     /** Why the last save was refused; cleared by the next key. */
     val saveError: InputError? = null,
     val saving: Boolean = false,
+    /** S12 is up: a supplier দিলাম would leave the drawer below zero (R-C4). */
+    val lowCash: LowCash? = null,
 ) {
     val gave: CalcResult get() = Calculator.evaluate(gaveExpr)
     val got: CalcResult get() = Calculator.evaluate(gotExpr)
@@ -84,6 +91,8 @@ enum class EntryFormNote { PHOTO_UNREADABLE, CAMERA_UNAVAILABLE }
 class EntryFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val parties: PartyRepository,
+    private val cash: CashRepository,
+    private val transactions: TransactionRunner,
     private val businesses: BusinessRepository,
     private val settings: SettingsRepository,
     private val photos: PhotoStore,
@@ -228,36 +237,76 @@ class EntryFormViewModel @Inject constructor(
         }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            val draft = Draft(gavePaisa, gotPaisa, s.date, noteText, s.photoPath)
+            // R-C4: a supplier দিলাম may not quietly push the drawer below zero on its date.
+            val out = cashOutAmount(s.partyType, gavePaisa, gotPaisa)
+            if (out > 0) {
+                val shop = checkNotNull(businesses.active()) { "No active shop" }
+                val before = cash.cashInHand(shop.id, s.date, excludingPartyTxnId = loaded?.id)
+                val short = shortfall(before, out)
+                if (short > 0) {
+                    pending = draft
+                    _state.update { it.copy(saving = false, lowCash = LowCash(before, out, short)) }
+                    return@launch
+                }
+            }
+            persist(draft, ownerIn = 0)
+        }
+    }
+
+    /** S12 "হ্যাঁ, মালিক দিল": the entry plus a মালিক দিল for exactly the shortfall, in one transaction. */
+    fun coverWithOwnerIn() = resolveLowCash(withOwnerIn = true)
+
+    /** S12 "না, তবুও সেভ করুন": the entry alone; cash shows below zero. */
+    fun saveDespiteLowCash() = resolveLowCash(withOwnerIn = false)
+
+    /** S12 Back or tap outside: nothing saved, the form stays as it was. */
+    fun dismissLowCash() {
+        pending = null
+        _state.update { it.copy(lowCash = null) }
+    }
+
+    private fun resolveLowCash(withOwnerIn: Boolean) {
+        val low = _state.value.lowCash ?: return
+        val draft = pending ?: return
+        pending = null
+        _state.update { it.copy(lowCash = null, saving = true) }
+        viewModelScope.launch { persist(draft, ownerIn = if (withOwnerIn) low.shortfall else 0) }
+    }
+
+    /** What the owner asked to save, held while S12 is up. */
+    private data class Draft(val gave: Long, val got: Long, val date: LocalDate, val note: String?, val photo: String?)
+
+    private var pending: Draft? = null
+
+    private suspend fun persist(d: Draft, ownerIn: Long) {
+        val shop = checkNotNull(businesses.active()) { "No active shop" }
+        val id = transactions.run {
             val old = loaded
             val id = if (old == null) {
-                val shop = checkNotNull(businesses.active()) { "No active shop" }
                 parties.addTxn(
                     shop.id,
                     PartyTxn(
                         id = "",
                         partyId = partyId,
-                        gave = gavePaisa,
-                        got = gotPaisa,
-                        entryDate = s.date,
+                        gave = d.gave,
+                        got = d.got,
+                        entryDate = d.date,
                         createdAt = 0,
-                        note = noteText,
-                        photoPath = s.photoPath,
+                        note = d.note,
+                        photoPath = d.photo,
                     ),
                 )
             } else {
                 parties.updateTxn(
-                    old.copy(
-                        gave = gavePaisa,
-                        got = gotPaisa,
-                        entryDate = s.date,
-                        note = noteText,
-                        photoPath = s.photoPath,
-                    ),
+                    old.copy(gave = d.gave, got = d.got, entryDate = d.date, note = d.note, photoPath = d.photo),
                 )
                 old.id
             }
-            _saved.send(id)
+            if (ownerIn > 0) cash.coverShortfall(shop.id, id, ownerIn, d.date)
+            id
         }
+        _saved.send(id)
     }
 
     /** Moves the entry being edited to the recycle bin (R-D2). */

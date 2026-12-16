@@ -76,6 +76,8 @@ private class FakeCash : CashRepository {
     override suspend fun deleteEntry(entryId: String) = Unit
     override suspend fun restoreEntry(entryId: String) = Unit
     override suspend fun linkedOwnerIn(entryId: String): CashEntry? = null
+    override suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate) =
+        error("unused")
 }
 
 private class FakeSettings : SettingsRepository {

@@ -8,4 +8,10 @@
     <string name="dk_key_backspace">Delete</string>
     <string name="dk_date_ok">OK</string>
     <string name="dk_date_cancel">Cancel</string>
+    <!-- DkLowCashDialog (S12, R-C4) -->
+    <string name="dk_low_cash_title">Not enough cash</string>
+    <string name="dk_low_cash_body">The cashbox has %1$s and you are paying %2$s. Did you put in the other %3$s yourself?</string>
+    <string name="dk_low_cash_hint">“Yes” adds “Owner put in %1$s” to the cashbox for you.</string>
+    <string name="dk_low_cash_yes">Yes, I put it in</string>
+    <string name="dk_low_cash_no">No, save anyway</string>
 </resources>
