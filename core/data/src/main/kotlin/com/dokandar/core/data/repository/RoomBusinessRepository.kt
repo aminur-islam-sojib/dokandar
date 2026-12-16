@@ -5,10 +5,10 @@ import com.dokandar.core.data.db.DokandarDatabase
 import com.dokandar.core.data.db.entity.BusinessEntity
 import com.dokandar.core.data.db.entity.UnitEntity
 import com.dokandar.core.data.util.NewId
-import com.dokandar.core.data.util.NowMillis
 import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.util.NowMillis
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

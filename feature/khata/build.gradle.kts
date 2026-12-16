@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.dokandar.feature.khata"
 }
+
+dependencies {
+    testImplementation(libs.kotlinx.coroutines.test)
+}

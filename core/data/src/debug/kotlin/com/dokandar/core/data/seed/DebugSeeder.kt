@@ -8,7 +8,6 @@ import com.dokandar.core.data.db.entity.PartyTxnEntity
 import com.dokandar.core.data.db.entity.ProductEntity
 import com.dokandar.core.data.db.entity.StockMoveEntity
 import com.dokandar.core.data.util.NewId
-import com.dokandar.core.data.util.NowMillis
 import com.dokandar.core.domain.format.BnFormat
 import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.CashKind
@@ -22,6 +21,7 @@ import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.SettingsRepository
 import com.dokandar.core.domain.repository.StockRepository
+import com.dokandar.core.domain.util.NowMillis
 import javax.inject.Inject
 import kotlin.random.Random
 import kotlinx.datetime.DatePeriod

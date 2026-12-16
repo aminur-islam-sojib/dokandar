@@ -81,6 +81,12 @@ object BnFormat {
         return digits("${d.day}", bangla) + " " + month + ", " + digits("${d.year}", bangla)
     }
 
+    /** 2026-12-15 → "১৫ ডিসেম্বর" (Bangla) or "15 December", for the খাতা header date. */
+    fun dayMonth(d: LocalDate, bangla: Boolean = true): String {
+        val month = (if (bangla) monthsBn else monthsEn)[d.month.number - 1]
+        return digits("${d.day}", bangla) + " " + month
+    }
+
     /** 2026-12-15 → "১৫ ডিসে" for list rows, without the year. */
     fun shortDate(d: LocalDate, bangla: Boolean = true): String {
         val i = d.month.number - 1

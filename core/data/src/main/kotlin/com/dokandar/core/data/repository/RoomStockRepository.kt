@@ -10,7 +10,6 @@ import com.dokandar.core.data.db.logChange
 import com.dokandar.core.data.db.toDb
 import com.dokandar.core.data.db.toDomain
 import com.dokandar.core.data.util.NewId
-import com.dokandar.core.data.util.NowMillis
 import com.dokandar.core.domain.model.MoveDirection
 import com.dokandar.core.domain.model.ProductLedger
 import com.dokandar.core.domain.model.ProductStock
@@ -21,6 +20,7 @@ import com.dokandar.core.domain.model.StockUnit
 import com.dokandar.core.domain.repository.StockRepository
 import com.dokandar.core.domain.rules.replayStock
 import com.dokandar.core.domain.rules.replayWithChange
+import com.dokandar.core.domain.util.NowMillis
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

@@ -1,5 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="khata_title">খাতা</string>
-    <string name="khata_coming_soon">কাস্টমার আর সাপ্লায়ারের হিসাব এখানে আসবে।</string>
+    <string name="khata_today">আজ, %1$s</string>
+    <string name="khata_hide_amounts">টাকার অংক লুকান</string>
+    <string name="khata_show_amounts">টাকার অংক দেখান</string>
+    <string name="khata_total_pabo">মোট পাবো</string>
+    <string name="khata_total_pabo_caption">কাস্টমারের কাছে</string>
+    <string name="khata_total_debo">মোট দেবো</string>
+    <string name="khata_total_debo_caption">সাপ্লায়ারকে</string>
+    <string name="khata_search">নাম বা ফোন নম্বর দিয়ে খুঁজুন</string>
+    <string name="khata_filter_all">সব</string>
+    <string name="khata_filter_customers">কাস্টমার</string>
+    <string name="khata_filter_suppliers">সাপ্লায়ার</string>
+    <string name="khata_sort">সাজানোর ধরন বদলান</string>
+    <string name="khata_sort_recent">সাম্প্রতিক আগে</string>
+    <string name="khata_sort_amount">বেশি টাকা আগে</string>
+    <string name="khata_sort_name">নাম অনুযায়ী</string>
+    <string name="khata_counts">কাস্টমার %1$s / সাপ্লায়ার %2$s</string>
+    <string name="khata_type_customer">কাস্টমার</string>
+    <string name="khata_type_supplier">সাপ্লায়ার</string>
+    <string name="khata_row_subtitle">%1$s · %2$s</string>
+    <string name="khata_pabo">পাবো</string>
+    <string name="khata_debo">দেবো</string>
+    <string name="khata_settled">হিসাব মিটে গেছে</string>
+    <string name="khata_no_results">এই নামে বা নম্বরে কাউকে পাওয়া যায়নি।</string>
+    <string name="khata_empty_art">খালি খাতা</string>
+    <string name="khata_empty_title">খাতা এখনো খালি</string>
+    <string name="khata_empty_message">প্রথম কাস্টমার বা সাপ্লায়ার যোগ করুন। বাকি দিলে বা পেলে হিসাব এখানে জমা থাকবে।</string>
+    <string name="khata_add_party">নতুন কাস্টমার/সাপ্লায়ার</string>
+    <string name="khata_next_step">এই অংশ পরের আপডেটে আসছে।</string>
+    <string name="time_just_now">এখন</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$s মিনিট আগে</item>
+        <item quantity="other">%1$s মিনিট আগে</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$s ঘণ্টা আগে</item>
+        <item quantity="other">%1$s ঘণ্টা আগে</item>
+    </plurals>
+    <string name="time_yesterday">গতকাল</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$s দিন আগে</item>
+        <item quantity="other">%1$s দিন আগে</item>
+    </plurals>
 </resources>

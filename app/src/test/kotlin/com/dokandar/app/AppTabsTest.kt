@@ -36,7 +36,9 @@ abstract class AppTabsTestBase(theme: String) : AppTest(theme) {
 
         compose.onAllNodes(isTab).assertCountEquals(4)
         compose.onNode(tab("খাতা")).assertIsSelected()
-        compose.onNodeWithText("কাস্টমার আর সাপ্লায়ারের হিসাব এখানে আসবে।").assertIsDisplayed()
+        // The party list loads from Room off the main thread.
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("খাতা এখনো খালি")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("খাতা এখনো খালি").assertIsDisplayed()
         shot("tabs-khata")
 
         listOf(

@@ -8,9 +8,9 @@ import androidx.room.Room
 import com.dokandar.core.data.db.DokandarDatabase
 import com.dokandar.core.data.di.DatabaseModule
 import com.dokandar.core.data.util.NewId
-import com.dokandar.core.data.util.NowMillis
 import com.dokandar.core.data.util.RandomId
-import com.dokandar.core.data.util.SystemNow
+import com.dokandar.core.domain.util.NowMillis
+import com.dokandar.core.domain.util.SystemNow
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.android.qualifiers.ApplicationContext

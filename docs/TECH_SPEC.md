@@ -556,7 +556,9 @@ class PartyLedgerViewModel @Inject constructor(
 }
 ```
 
-Each screen has a route wrapper (`PartyLedgerRoute`) that gets the ViewModel with `hiltViewModel()`, collects state with `collectAsStateWithLifecycle()` and forwards effects. The stateless `PartyLedgerScreen(state, onEvent)` gets `@Preview`s in light and dark. Hide-amounts (F14) is an app-wide in-memory `PrivacyState` (`StateFlow<Boolean>`). It is not persisted, so it resets when the app process ends.
+Each screen has a route wrapper (`PartyLedgerRoute`) that gets the ViewModel with `hiltViewModel()`, collects state with `collectAsStateWithLifecycle()` and forwards effects. The stateless `PartyLedgerScreen(state, onEvent)` gets `@Preview`s in light and dark. Hide-amounts (F14) is an app-wide in-memory `PrivacyState` (`StateFlow<Boolean>`). It is not persisted, so it resets when the app process ends. Since M2.2 it lives in `:core:domain` (`repository/PrivacyState`, with `InMemoryPrivacyState`) and `:core:data` provides it as a singleton; `NowMillis` also moved to `:core:domain` (`util/Clock.kt`) so ViewModels can show "৫ মিনিট আগে" with a test-controlled clock.
+
+**M2.2 খাতা home.** Search, chips, sort and counts are pure functions in `rules/PartyList.kt` (`partyList`, `matchesQuery`, `partyCounts`), unit-tested. Search matches the name (any case, Bangla or English digits) or, for a digits-only query, the phone (spaces, dashes and a leading +88/88 ignored); results follow every keystroke with no debounce. Counts are always the whole khata's, not the filtered list's. The list is one `LazyColumn` (header, controls, then rows keyed by party ID) so the totals scroll away on small phones. "Last activity" is the latest entry's `createdAt`, as in the `party_balances` view, so seed data reads "এখন". The add button and row taps show a "next update" note until S05 (M2.3) and S06 (M2.4) are wired through `khataHome(onAddPartyClick, onPartyClick)`.
 
 ## Feature implementation notes
 

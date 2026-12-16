@@ -1,5 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="khata_title">Khata</string>
-    <string name="khata_coming_soon">Customer and supplier accounts will appear here.</string>
+    <string name="khata_today">Today, %1$s</string>
+    <string name="khata_hide_amounts">Hide amounts</string>
+    <string name="khata_show_amounts">Show amounts</string>
+    <string name="khata_total_pabo">To receive</string>
+    <string name="khata_total_pabo_caption">From customers</string>
+    <string name="khata_total_debo">To give</string>
+    <string name="khata_total_debo_caption">To suppliers</string>
+    <string name="khata_search">Search by name or phone number</string>
+    <string name="khata_filter_all">All</string>
+    <string name="khata_filter_customers">Customers</string>
+    <string name="khata_filter_suppliers">Suppliers</string>
+    <string name="khata_sort">Change sort order</string>
+    <string name="khata_sort_recent">Most recent first</string>
+    <string name="khata_sort_amount">Highest amount first</string>
+    <string name="khata_sort_name">By name</string>
+    <string name="khata_counts">Customers %1$s / Suppliers %2$s</string>
+    <string name="khata_type_customer">Customer</string>
+    <string name="khata_type_supplier">Supplier</string>
+    <string name="khata_row_subtitle">%1$s · %2$s</string>
+    <string name="khata_pabo">To receive</string>
+    <string name="khata_debo">To give</string>
+    <string name="khata_settled">Settled</string>
+    <string name="khata_no_results">No one found with that name or number.</string>
+    <string name="khata_empty_art">Empty khata</string>
+    <string name="khata_empty_title">Your khata is empty</string>
+    <string name="khata_empty_message">Add your first customer or supplier. Dues you give or get will be kept here.</string>
+    <string name="khata_add_party">New customer/supplier</string>
+    <string name="khata_next_step">This part comes in the next update.</string>
+    <string name="time_just_now">Just now</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$s minute ago</item>
+        <item quantity="other">%1$s minutes ago</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$s hour ago</item>
+        <item quantity="other">%1$s hours ago</item>
+    </plurals>
+    <string name="time_yesterday">Yesterday</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
 </resources>

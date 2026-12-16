@@ -16,14 +16,16 @@ import com.dokandar.core.data.repository.RoomStockRepository
 import com.dokandar.core.data.security.DatabaseKeyStore
 import com.dokandar.core.data.settings.DataStoreSettingsRepository
 import com.dokandar.core.data.util.NewId
-import com.dokandar.core.data.util.NowMillis
 import com.dokandar.core.data.util.RandomId
-import com.dokandar.core.data.util.SystemNow
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.CashRepository
+import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.PartyRepository
+import com.dokandar.core.domain.repository.PrivacyState
 import com.dokandar.core.domain.repository.SettingsRepository
 import com.dokandar.core.domain.repository.StockRepository
+import com.dokandar.core.domain.util.NowMillis
+import com.dokandar.core.domain.util.SystemNow
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -80,4 +82,11 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun settings(impl: DataStoreSettingsRepository): SettingsRepository
+
+    companion object {
+        /** F14: one in-memory switch for every tab, gone when the process ends (US-16). */
+        @Provides
+        @Singleton
+        fun privacyState(): PrivacyState = InMemoryPrivacyState()
+    }
 }
