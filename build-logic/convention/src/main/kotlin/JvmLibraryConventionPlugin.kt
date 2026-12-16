@@ -21,5 +21,13 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         dependencies {
             add("testImplementation", lib("junit"))
         }
+        // Android modules test with testDebugUnitTest; give pure Kotlin modules the same name,
+        // so `./gradlew testDebugUnitTest` (CI and CLAUDE.md) runs the domain tests too.
+        tasks.register("testDebugUnitTest") {
+            group = "verification"
+            description = "Runs the unit tests (alias of test)."
+            dependsOn("test")
+        }
+        Unit
     }
 }
