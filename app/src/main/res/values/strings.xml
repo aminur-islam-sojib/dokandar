@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">দোকানদার</string>
+    <string name="tab_khata">খাতা</string>
+    <string name="tab_cashbox">ক্যাশবক্স</string>
+    <string name="tab_stock">স্টক</string>
+    <string name="tab_menu">মেন্যু</string>
+</resources>

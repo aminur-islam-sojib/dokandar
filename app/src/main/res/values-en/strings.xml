@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dokandar</string>
+    <string name="tab_khata">Khata</string>
+    <string name="tab_cashbox">Cashbox</string>
+    <string name="tab_stock">Stock</string>
+    <string name="tab_menu">Menu</string>
+</resources>
