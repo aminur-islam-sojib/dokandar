@@ -8,15 +8,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
-import org.junit.Rule
+import com.dokandar.app.testing.AppTest
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -24,17 +24,20 @@ private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.
 
 private fun tab(label: String) = isTab and (hasText(label) or hasAnyDescendant(hasText(label)))
 
-/** The app opens on খাতা and each bottom-bar tab shows its own screen. */
-abstract class AppTabsTestBase(private val theme: String) {
-    @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
-
+/** After onboarding the app opens on খাতা and each bottom-bar tab shows its own screen. */
+abstract class AppTabsTestBase(theme: String) : AppTest(theme) {
     @Test
     fun opensOnKhataAndSwitchesTabs() {
+        runBlocking {
+            businesses.create("সজীব স্টোর", phone = null)
+            settings.setOnboardingDone(true)
+        }
+        launch()
+
         compose.onAllNodes(isTab).assertCountEquals(4)
         compose.onNode(tab("খাতা")).assertIsSelected()
         compose.onNodeWithText("কাস্টমার আর সাপ্লায়ারের হিসাব এখানে আসবে।").assertIsDisplayed()
-        shot("khata")
+        shot("tabs-khata")
 
         listOf(
             Triple("cashbox", "ক্যাশবক্স", "দিনের নগদ হিসাব এখানে আসবে।"),
@@ -44,21 +47,19 @@ abstract class AppTabsTestBase(private val theme: String) {
             compose.onNode(tab(label)).performClick()
             compose.onNode(tab(label)).assertIsSelected()
             compose.onNodeWithText(message).assertIsDisplayed()
-            shot(slug)
+            shot("tabs-$slug")
         }
-    }
-
-    private fun shot(name: String) {
-        compose.onRoot().captureRoboImage("build/screenshots/tabs-$theme-$name.png")
     }
 }
 
-@RunWith(AndroidJUnit4::class)
+@HiltAndroidTest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "bn-w360dp-h780dp-xhdpi")
+@Config(application = HiltTestApplication::class, qualifiers = "bn-w360dp-h780dp-xhdpi")
+@RunWith(RobolectricTestRunner::class)
 class AppTabsLightTest : AppTabsTestBase("light")
 
-@RunWith(AndroidJUnit4::class)
+@HiltAndroidTest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "bn-w360dp-h780dp-night-xhdpi")
+@Config(application = HiltTestApplication::class, qualifiers = "bn-w360dp-h780dp-night-xhdpi")
+@RunWith(RobolectricTestRunner::class)
 class AppTabsDarkTest : AppTabsTestBase("dark")

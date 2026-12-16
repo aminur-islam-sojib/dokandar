@@ -36,6 +36,10 @@ object DkIcons {
     val Bulb by lazy {
         icon("Bulb", "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z")
     }
+    val Back by lazy { icon("Back", "M19 12H5M11 6l-6 6 6 6") }
+    val CloudUpload by lazy {
+        icon("CloudUpload", "M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 12v8M9 15l3-3 3 3")
+    }
     val Lock by lazy { icon("Lock", "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") }
 
     private fun icon(name: String, path: String, stroke: Float = 1.9f): ImageVector = ImageVector.Builder(

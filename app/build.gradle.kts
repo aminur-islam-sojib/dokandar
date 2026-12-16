@@ -14,6 +14,11 @@ android {
         versionName = "0.1.0"
     }
 
+    // Per-app language (F20): AGP writes locales_config.xml from values/ (bn) and values-en/.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -38,9 +43,18 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+}
+
+dependencies {
+    // Full-app tests with an in-memory database in place of SQLCipher.
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
+    testImplementation(libs.androidx.room.runtime)
+    testImplementation(libs.androidx.datastore.preferences)
 }

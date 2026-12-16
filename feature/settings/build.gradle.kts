@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.dokandar.feature.settings"
 }
+
+dependencies {
+    testImplementation(libs.kotlinx.coroutines.test)
+}

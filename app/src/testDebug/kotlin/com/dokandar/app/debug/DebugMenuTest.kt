@@ -2,13 +2,10 @@ package com.dokandar.app.debug
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dokandar.app.MainActivity
 import com.dokandar.core.data.seed.SeedResult
 import com.dokandar.core.designsystem.theme.DokandarTheme
 import com.dokandar.core.domain.model.HomeTotals
@@ -48,21 +45,5 @@ class DebugMenuTest {
         compose.onNodeWithText("রিপোর্টের ডেমো ডাটা যোগ করুন").assertIsNotEnabled()
         compose.onNodeWithText("যোগ হচ্ছে…").assertIsDisplayed()
         compose.onRoot().captureRoboImage("build/screenshots/debug-menu-dark-running.png")
-    }
-}
-
-/** In debug builds the মেন্যু tab offers the seed screen. (Opening it needs SQLCipher, so not on the JVM.) */
-@RunWith(AndroidJUnit4::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "bn-w360dp-h780dp-xhdpi")
-class DebugMenuEntryTest {
-    @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
-
-    @Test
-    fun menuTabShowsDeveloperButton() {
-        compose.onNodeWithText("মেন্যু").performClick()
-        compose.onNodeWithText("ডেভেলপার: ডেমো ডাটা").assertIsDisplayed()
-        compose.onRoot().captureRoboImage("build/screenshots/menu-debug-entry.png")
     }
 }

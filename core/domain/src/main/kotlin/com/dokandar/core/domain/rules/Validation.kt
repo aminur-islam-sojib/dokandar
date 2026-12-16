@@ -33,6 +33,7 @@ enum class InputError {
     NAME_EMPTY,
     NAME_TOO_LONG,
     NOTE_TOO_LONG,
+    PHONE_INVALID,
 }
 
 /** R-D1: entries may not be dated after the phone's today. */
@@ -49,6 +50,33 @@ fun checkName(name: String): InputError? = when {
     name.isBlank() -> InputError.NAME_EMPTY
     name.trim().length > Limits.MAX_NAME_LENGTH -> InputError.NAME_TOO_LONG
     else -> null
+}
+
+/** Result of reading a phone number typed by the owner. */
+sealed interface PhoneParse {
+    /** Nothing typed: fine, the phone is optional. */
+    data object Empty : PhoneParse
+
+    /** Canonical form: 11 ASCII digits starting with 01. */
+    data class Ok(val phone: String) : PhoneParse
+
+    data object Invalid : PhoneParse
+}
+
+/**
+ * US-01 / R-L1: a Bangladeshi mobile number is 11 digits starting with 01. Bangla digits, spaces,
+ * dashes and a leading +88 or 88 are accepted and dropped, so "+৮৮০১৭১১-০০০০০০" reads as 01711000000.
+ */
+fun parsePhone(input: String): PhoneParse {
+    val kept = input.filterNot { it == ' ' || it == '-' || it == '(' || it == ')' }
+    if (kept.isEmpty()) return PhoneParse.Empty
+    val ascii = kept.map { c -> if (c in '০'..'৯') '0' + (c - '০') else c }.joinToString("")
+    val digits = ascii.removePrefix("+").let { if (it.length == 13 && it.startsWith("880")) it.drop(2) else it }
+    return if (digits.length == 11 && digits.startsWith("01") && digits.all { it in '0'..'9' }) {
+        PhoneParse.Ok(digits)
+    } else {
+        PhoneParse.Invalid
+    }
 }
 
 fun checkNote(note: String?): InputError? =

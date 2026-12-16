@@ -34,6 +34,7 @@ Feature modules depend only on :core:domain and :core:designsystem.
 - Format and lint: ./gradlew spotlessApply lint (ktlint with Compose rules; CI=true makes lint warnings errors, as on GitHub)
 - Before every commit: ./gradlew spotlessCheck lint testDebugUnitTest
 - Screenshots (Robolectric, no emulator): ./gradlew testDebugUnitTest -Pscreenshots → <module>/build/screenshots/
+- Whole-app tests (app/src/test): extend testing/AppTest, annotate @HiltAndroidTest with Config(application = HiltTestApplication::class). TestDatabaseModule swaps SQLCipher for in-memory Room; RecordingLanguageController + applyPendingLanguage() stand in for Android recreating the activity after a language change
 - Debug seed data: debug build → মেন্যু → "ডেভেলপার: ডেমো ডাটা" (code in core/data/src/debug and app/src/debug; tests in src/testDebug)
 - CI: .github/workflows/ci.yml runs spotlessCheck, lint, testDebugUnitTest and assembleDebug on every PR and push to main
 

@@ -24,7 +24,7 @@ class SettingsAndBusinessTest : DbTest() {
     fun freshInstallHasBanglaDefaults() = runTest {
         assertEquals(AppSettings(), settings.settings.first())
         assertEquals(AppLanguage.BANGLA, settings.settings.first().language)
-        assertEquals(DigitsMode.BANGLA, settings.settings.first().digits)
+        assertEquals(DigitsMode.FOLLOW_LANGUAGE, settings.settings.first().digits)
     }
 
     @Test

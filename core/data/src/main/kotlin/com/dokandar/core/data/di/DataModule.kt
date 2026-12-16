@@ -35,7 +35,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal object DatabaseModule {
+object DatabaseModule {
     /** NFR security: the whole database file is encrypted with SQLCipher (tech spec §Encryption). */
     @Provides
     @Singleton

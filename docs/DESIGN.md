@@ -54,6 +54,10 @@ All in `core/designsystem/.../component/`; icons in `icon/DkIcons.kt`. Every com
 | `DkBanner`, `BannerKind` | Gold attention banner, mintPale info banner |
 | `DkEmptyState` | Open-ledger drawing, title, help line, optional action |
 | `DkNavBar`, `DkNavItem` | Four-tab bottom bar |
+| `DkTopBar` | 56 dp bar with back arrow and title (S02 onwards) |
+| `DkTextField` | Outlined 56 dp field with label on the border, hint or error line, length limit (S02, S05) |
+| `DkChoiceCards`, `Choice` | 56 dp radio cards; the chosen one is mint with a primary outline (S01 language) |
+| `DkWelcomeIllustration` | S01 shop-and-khata drawing in theme colours |
 
 `catalog/Catalog.kt` shows them all (`DesignSystemCatalog`) and has the Bangla type specimen (`BanglaSpecimen`). Screenshot tests render both, and fail if any text is cut off at 130% font size:
 
@@ -61,4 +65,4 @@ All in `core/designsystem/.../component/`; icons in `icon/DkIcons.kt`. Every com
 ./gradlew :core:designsystem:testDebugUnitTest -Pscreenshots
 ```
 
-Still to come with their screens: text field (S02/S05), amount keypad (S07), dialog and undo snackbar (M3.4), receipt card (S08).
+Still to come with their screens: amount keypad (S07), dialog and undo snackbar (M3.4), receipt card (S08).

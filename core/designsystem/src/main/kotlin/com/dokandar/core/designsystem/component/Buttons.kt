@@ -98,6 +98,7 @@ fun DkTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     color: Color = Dk.colors.primary,
+    icon: ImageVector? = null,
 ) {
     TextButton(
         onClick = onClick,
@@ -106,7 +107,7 @@ fun DkTextButton(
         shape = CircleShape,
         colors = ButtonDefaults.textButtonColors(contentColor = color, disabledContentColor = Dk.colors.muted),
     ) {
-        Text(text, style = SmallButtonLabel)
+        ButtonContent(text, icon, SmallButtonLabel, 20.dp)
     }
 }
 

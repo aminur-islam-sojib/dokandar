@@ -3,4 +3,27 @@
     <string name="settings_title">মেন্যু</string>
     <string name="settings_coming_soon">দোকানের তথ্য, ব্যাকআপ আর সেটিংস এখানে আসবে।</string>
     <string name="settings_debug_tools">ডেভেলপার: ডেমো ডাটা</string>
+    <string name="action_back">পেছনে যান</string>
+
+    <!-- S01 Welcome -->
+    <string name="welcome_art">একটি দোকান আর তার হিসাবের খাতা</string>
+    <string name="welcome_app_name">দোকানদার</string>
+    <string name="welcome_tagline">বাকির খাতা, ক্যাশ আর স্টক, এক অ্যাপে। একদম ফ্রি।</string>
+    <string name="welcome_choose_language">ভাষা বেছে নিন / Choose language</string>
+    <string name="welcome_start">শুরু করি</string>
+    <string name="welcome_restore">ব্যাকআপ থেকে ফিরিয়ে আনুন</string>
+    <string name="welcome_restore_later">ব্যাকআপ থেকে ফেরানো শিগগিরই আসছে।</string>
+    <string name="welcome_offline_note">ইন্টারনেট ছাড়াই চলে · তথ্য থাকে আপনার ফোনে</string>
+
+    <!-- S02 Shop setup -->
+    <string name="shop_setup_title">দোকানের তথ্য</string>
+    <string name="shop_setup_heading">আপনার দোকানের নাম দিন</string>
+    <string name="shop_setup_subtitle">রসিদ আর স্টেটমেন্টের উপরে এই নাম ছাপা হবে।</string>
+    <string name="shop_setup_name_label">দোকানের নাম *</string>
+    <string name="shop_setup_phone_label">মোবাইল নম্বর (ঐচ্ছিক)</string>
+    <string name="shop_setup_phone_placeholder">০১৭১১-০০০০০০</string>
+    <string name="shop_setup_phone_hint">স্টেটমেন্টে নম্বর থাকলে কাস্টমার সহজে যোগাযোগ করতে পারবে।</string>
+    <string name="shop_setup_phone_error">০১ দিয়ে শুরু ১১ সংখ্যার নম্বর দিন।</string>
+    <string name="shop_setup_privacy">সব তথ্য আপনার ফোনেই থাকে। চাইলে পরে মেন্যু থেকে Google Drive ব্যাকআপ চালু করতে পারবেন।</string>
+    <string name="shop_setup_save">সেভ করে শুরু করি</string>
 </resources>

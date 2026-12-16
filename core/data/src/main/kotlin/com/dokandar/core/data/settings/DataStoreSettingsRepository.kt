@@ -94,7 +94,7 @@ internal class DataStoreSettingsRepository @Inject constructor(private val store
 
     private fun Preferences.toSettings() = AppSettings(
         language = enumOr(this[Keys.LANGUAGE], AppLanguage.BANGLA),
-        digits = enumOr(this[Keys.DIGITS], DigitsMode.BANGLA),
+        digits = enumOr(this[Keys.DIGITS], DigitsMode.FOLLOW_LANGUAGE),
         theme = enumOr(this[Keys.THEME], ThemeMode.SYSTEM),
         activeBusinessId = this[Keys.ACTIVE_BUSINESS],
         onboardingDone = this[Keys.ONBOARDING_DONE] ?: false,

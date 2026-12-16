@@ -21,7 +21,11 @@ import com.dokandar.core.designsystem.component.DkNavItem
 import com.dokandar.core.designsystem.theme.Dk
 
 @Composable
-fun DokandarApp(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
+fun DokandarApp(
+    modifier: Modifier = Modifier,
+    startWithOnboarding: Boolean = false,
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val onTabRoot = TopLevelDestination.entries.any { current.isOn(it) }
@@ -46,6 +50,7 @@ fun DokandarApp(modifier: Modifier = Modifier, navController: NavHostController 
     ) { padding ->
         DokandarNavHost(
             navController = navController,
+            startWithOnboarding = startWithOnboarding,
             modifier = Modifier
                 .padding(padding)
                 .consumeWindowInsets(padding),

@@ -3,4 +3,27 @@
     <string name="settings_title">Menu</string>
     <string name="settings_coming_soon">Shop profile, backup and settings will appear here.</string>
     <string name="settings_debug_tools">Developer: demo data</string>
+    <string name="action_back">Go back</string>
+
+    <!-- S01 Welcome -->
+    <string name="welcome_art">A shop and its account book</string>
+    <string name="welcome_app_name">Dokandar</string>
+    <string name="welcome_tagline">Dues, cash and stock in one app. Completely free.</string>
+    <string name="welcome_choose_language">ভাষা বেছে নিন / Choose language</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_restore">Restore from backup</string>
+    <string name="welcome_restore_later">Restoring from a backup is coming soon.</string>
+    <string name="welcome_offline_note">Works without internet · Your data stays on your phone</string>
+
+    <!-- S02 Shop setup -->
+    <string name="shop_setup_title">Shop details</string>
+    <string name="shop_setup_heading">Name your shop</string>
+    <string name="shop_setup_subtitle">This name is printed at the top of receipts and statements.</string>
+    <string name="shop_setup_name_label">Shop name *</string>
+    <string name="shop_setup_phone_label">Mobile number (optional)</string>
+    <string name="shop_setup_phone_placeholder">01711 000000</string>
+    <string name="shop_setup_phone_hint">With a number on statements, customers can reach you easily.</string>
+    <string name="shop_setup_phone_error">Enter an 11-digit number starting with 01.</string>
+    <string name="shop_setup_privacy">All data stays on your phone. You can turn on Google Drive backup later from the menu.</string>
+    <string name="shop_setup_save">Save and start</string>
 </resources>

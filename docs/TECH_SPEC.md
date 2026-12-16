@@ -666,7 +666,7 @@ Use the latest stable versions of everything below, pinned in one version catalo
 | Fonts | Hind Siliguri TTFs (Regular, Medium, SemiBold, Bold) from Google Fonts in `core/designsystem/src/main/res/font/`, with the OFL licence file kept in the repo |
 | Performance | A Baseline Profile module for startup and scrolling |
 
-Because `values/` is Bangla, a phone set to any other language shows Bangla unless the owner picks English. That is intended.
+Because `values/` is Bangla, a phone set to any other language shows Bangla unless the owner picks English. That is intended. A phone set to English would still match `values-en/`, so on first launch, when no app language is chosen yet, `MainActivity` sets বাংলা through `LanguageController.applyDefaultIfUnset()` (decided in M2.1). AGP generates `locales_config.xml` (bn, en) from `res/resources.properties`, so Android 13+ lists both in the system's per-app language settings. Digits follow the language unless set to always English (`DigitsMode.FOLLOW_LANGUAGE` / `ENGLISH`, `useBanglaDigits()`).
 
 ## Build plan
 

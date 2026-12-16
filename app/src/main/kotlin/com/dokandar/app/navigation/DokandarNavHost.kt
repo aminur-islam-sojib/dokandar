@@ -11,11 +11,29 @@ import com.dokandar.feature.cashbox.navigation.cashboxHome
 import com.dokandar.feature.khata.navigation.KhataHome
 import com.dokandar.feature.khata.navigation.khataHome
 import com.dokandar.feature.settings.navigation.menuHome
+import com.dokandar.feature.settings.onboarding.ShopSetup
+import com.dokandar.feature.settings.onboarding.Welcome
+import com.dokandar.feature.settings.onboarding.onboarding
 import com.dokandar.feature.stock.navigation.stockHome
 
 @Composable
-fun DokandarNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
-    NavHost(navController = navController, startDestination = KhataHome, modifier = modifier) {
+fun DokandarNavHost(navController: NavHostController, startWithOnboarding: Boolean, modifier: Modifier = Modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = if (startWithOnboarding) Welcome else KhataHome,
+        modifier = modifier,
+    ) {
+        onboarding(
+            onStartClick = { navController.navigate(ShopSetup) },
+            onBackClick = navController::popBackStack,
+            // S02 → S03, with onboarding gone from the back stack: back on খাতা leaves the app.
+            onFinish = {
+                navController.navigate(KhataHome) {
+                    popUpTo(Welcome) { inclusive = true }
+                    launchSingleTop = true
+                }
+            },
+        )
         khataHome()
         cashboxHome()
         stockHome()

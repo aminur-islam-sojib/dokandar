@@ -1,10 +1,15 @@
 package com.dokandar.core.platform
 
+import com.dokandar.core.domain.repository.LanguageController
+import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/** Binds PDF, sharing, photos, backup, Drive and biometrics implementations (from M3 onwards). */
+/** Android-specific implementations of :core:domain interfaces. */
 @Module
 @InstallIn(SingletonComponent::class)
-object PlatformModule
+abstract class PlatformModule {
+    @Binds
+    internal abstract fun language(impl: AppCompatLanguageController): LanguageController
+}
