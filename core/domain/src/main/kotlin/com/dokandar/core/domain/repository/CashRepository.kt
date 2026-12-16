@@ -1,6 +1,7 @@
 package com.dokandar.core.domain.repository
 
 import com.dokandar.core.domain.model.CashDay
+import com.dokandar.core.domain.model.CashDayBreakdown
 import com.dokandar.core.domain.model.CashEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -9,6 +10,15 @@ import kotlinx.datetime.LocalDate
 interface CashRepository {
     /** S10 for one date: in, out, sale and cash in hand at the end of it. */
     fun observeDay(businessId: String, date: LocalDate): Flow<CashDay>
+
+    /** S10 for one date with every row's amount (US-13); rows add up to the day's in and out. */
+    fun observeBreakdown(businessId: String, date: LocalDate): Flow<CashDayBreakdown>
+
+    /**
+     * R-C5: saves the first drawer count as an OPENING_CASH entry dated [date]. ৳0 is allowed.
+     * Returns false, saving nothing, if the shop already has one.
+     */
+    suspend fun setOpeningCash(businessId: String, amount: Long, date: LocalDate): Boolean
 
     /** The day's cash entries, in creation order. */
     fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>>

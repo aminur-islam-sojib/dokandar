@@ -70,9 +70,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkConfirmDialog
+import com.dokandar.core.designsystem.component.DkKeypad
+import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
 import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextField
 import com.dokandar.core.designsystem.component.DkTopBar
+import com.dokandar.core.designsystem.component.KEYPAD_TAG
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.DokandarTheme
@@ -85,12 +88,11 @@ import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
 import com.dokandar.core.domain.rules.Limits
 import com.dokandar.feature.khata.R
-import com.dokandar.feature.khata.common.PastDatePickerDialog
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /** Test tag of the keypad, so tests can tell its keys from other text on screen. */
-const val ENTRY_KEYPAD_TAG = "entry_keypad"
+const val ENTRY_KEYPAD_TAG = KEYPAD_TAG
 
 /** What the entry screen can be told to do, apart from note edits. */
 data class EntryFormActions(
@@ -283,7 +285,7 @@ fun EntryFormScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // The system keyboard replaces the keypad while the note is being typed.
-                if (!noteFocused) Keypad(state.bangla, actions.onKey)
+                if (!noteFocused) DkKeypad(state.bangla, actions.onKey)
                 DkButton(
                     text = stringResource(R.string.entry_save),
                     onClick = actions.onSave,
@@ -437,7 +439,7 @@ private fun DateChip(state: EntryFormUiState, onPick: (LocalDate) -> Unit) {
         modifier = Modifier.semantics { contentDescription = label },
     )
     if (picking) {
-        PastDatePickerDialog(
+        DkPastDatePickerDialog(
             today = state.today,
             selected = state.date,
             onPick = onPick,
@@ -481,92 +483,6 @@ private fun MenuItem(text: String, icon: ImageVector, onClick: () -> Unit) {
         leadingIcon = { Icon(icon, contentDescription = null, tint = Dk.colors.primary) },
         onClick = onClick,
     )
-}
-
-private data class Key(val id: String, val label: String, val description: String? = null, val op: Boolean = false)
-
-/**
- * S07 keypad, 5 columns; = spans the last three rows:
- * ৭ ৮ ৯ ÷ ⌫ / ৪ ৫ ৬ × = / ১ ২ ৩ − = / ০০ ০ . + =
- */
-@Composable
-private fun Keypad(bangla: Boolean, onKey: (String) -> Unit) {
-    fun digit(d: Char) = Key("$d", BnFormat.digits("$d", bangla))
-    val divide = Key("${CalcOp.DIVIDE}", "${CalcOp.DIVIDE}", stringResource(R.string.entry_key_divide), op = true)
-    val times = Key("${CalcOp.TIMES}", "${CalcOp.TIMES}", stringResource(R.string.entry_key_times), op = true)
-    val minus = Key("${CalcOp.MINUS}", "${CalcOp.MINUS}", stringResource(R.string.entry_key_minus), op = true)
-    val plus = Key("${CalcOp.PLUS}", "${CalcOp.PLUS}", stringResource(R.string.entry_key_plus), op = true)
-    val backspace = Key(Calculator.KEY_BACKSPACE, "", stringResource(R.string.entry_key_backspace))
-    val equals = Key(Calculator.KEY_EQUALS, "=", stringResource(R.string.entry_key_equals), op = true)
-    val gap = 6.dp
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .testTag(ENTRY_KEYPAD_TAG),
-        verticalArrangement = Arrangement.spacedBy(gap),
-    ) {
-        // Both parts are split 4 + 1 the same way, so the columns line up.
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            Row(Modifier.weight(4f), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                listOf(digit('7'), digit('8'), digit('9'), divide).forEach { KeyButton(it, onKey) }
-            }
-            KeyButton(backspace, onKey)
-        }
-        Row(Modifier.height(KEY_HEIGHT * 3 + gap * 2), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            Column(Modifier.weight(4f), verticalArrangement = Arrangement.spacedBy(gap)) {
-                listOf(
-                    listOf(digit('4'), digit('5'), digit('6'), times),
-                    listOf(digit('1'), digit('2'), digit('3'), minus),
-                    listOf(
-                        Key(Calculator.KEY_DOUBLE_ZERO, BnFormat.digits("00", bangla)),
-                        digit('0'),
-                        Key(Calculator.KEY_POINT, "."),
-                        plus,
-                    ),
-                ).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { KeyButton(it, onKey) } }
-                }
-            }
-            KeyButton(equals, onKey, height = null)
-        }
-    }
-}
-
-private val KEY_HEIGHT: Dp = 50.dp
-
-@Composable
-private fun RowScope.KeyButton(key: Key, onKey: (String) -> Unit, height: Dp? = KEY_HEIGHT) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        Modifier
-            .weight(1f)
-            .then(if (height == null) Modifier.fillMaxHeight() else Modifier.height(height))
-            .clip(shape)
-            .background(if (key.op) Dk.colors.mintPale else Dk.colors.card)
-            .border(1.dp, Dk.colors.line, shape)
-            .clickable(role = Role.Button) { onKey(key.id) }
-            .then(
-                if (key.description !=
-                    null
-                ) {
-                    Modifier.semantics { contentDescription = key.description }
-                } else {
-                    Modifier
-                },
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (key.id == Calculator.KEY_BACKSPACE) {
-            Icon(DkIcons.Backspace, contentDescription = null, tint = Dk.colors.ink)
-        } else {
-            Text(
-                key.label,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (key.op) Dk.colors.primary else Dk.colors.ink,
-            )
-        }
-    }
 }
 
 private val InputError.message: Int

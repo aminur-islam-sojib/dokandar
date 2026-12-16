@@ -40,6 +40,7 @@ abstract class OnboardingFlowBase(theme: String) : AppTest(theme) {
     @Test
     fun freshInstallReachesKhata() {
         launch()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("দোকানদার")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("দোকানদার").assertIsDisplayed()
         compose.onNode(
             hasText("বাংলা") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true),

@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.dokandar.core.data.db.entity.CashDayRow
 import com.dokandar.core.data.db.entity.CashEntryEntity
+import com.dokandar.core.data.db.entity.PartyTxnWithParty
 import kotlinx.coroutines.flow.Flow
 
 /*
@@ -61,6 +62,15 @@ FROM moves""",
             "ORDER BY createdAt",
     )
     fun observeEntries(businessId: String, date: String): Flow<List<CashEntryEntity>>
+
+    /** S10 rows: the day's live party entries with their party's type and name, in entry order. */
+    @Query(
+        """
+SELECT t.*, p.type AS partyType, p.name AS partyName FROM party_txns t JOIN parties p ON p.id = t.partyId
+WHERE t.businessId = :businessId AND t.entryDate = :date AND t.deletedAt IS NULL
+ORDER BY t.createdAt""",
+    )
+    fun observeDayPartyTxns(businessId: String, date: String): Flow<List<PartyTxnWithParty>>
 
     @Query(
         "SELECT EXISTS(SELECT 1 FROM cash_entries WHERE businessId = :businessId AND kind = 'OPENING_CASH' AND deletedAt IS NULL)",

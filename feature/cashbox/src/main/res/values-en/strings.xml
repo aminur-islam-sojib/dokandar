@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cashbox_title">Cashbox</string>
-    <string name="cashbox_coming_soon">Your daily cash book will appear here.</string>
+    <string name="cashbox_hide_amounts">Hide amounts</string>
+    <string name="cashbox_show_amounts">Show amounts</string>
+    <string name="cashbox_today">Today</string>
+    <string name="cashbox_yesterday">Yesterday</string>
+    <string name="cashbox_previous_day">Previous day</string>
+    <string name="cashbox_next_day">Next day</string>
+    <string name="cashbox_pick_date">Pick a date</string>
+    <string name="cashbox_in_hand">Cash in hand</string>
+    <string name="cashbox_sale">Today\'s sales</string>
+    <string name="cashbox_day_sale">Sales that day</string>
+    <string name="cashbox_in_title">Cash in (+)</string>
+    <string name="cashbox_out_title">Cash out (−)</string>
+    <string name="cashbox_row_opening">Opening cash</string>
+    <string name="cashbox_row_cash_sale">Cash sales</string>
+    <string name="cashbox_row_due_collected">Dues collected</string>
+    <string name="cashbox_row_owner_in">Owner put in</string>
+    <string name="cashbox_row_adjust_in">Cash count (+)</string>
+    <string name="cashbox_row_cash_purchase">Cash purchases</string>
+    <string name="cashbox_row_expense">Expenses</string>
+    <string name="cashbox_row_supplier_payment">Payments made</string>
+    <string name="cashbox_row_owner_out">Owner took</string>
+    <string name="cashbox_row_adjust_out">Cash count (−)</string>
+    <string name="cashbox_more_parties">+%1$s</string>
+    <string name="cashbox_entry">Cash entry</string>
+    <string name="cashbox_next_step">This part comes in the next update.</string>
+    <string name="cashbox_opening_title">How much cash is in the box today?</string>
+    <string name="cashbox_opening_hint">Count the drawer and type it in. If it is empty, save with ৳0.</string>
+    <string name="cashbox_opening_save">Save</string>
+    <string name="cashbox_opening_later">Later</string>
+    <string name="cashbox_error_invalid">This sum doesn\'t work</string>
+    <string name="cashbox_error_too_large">The amount is too large</string>
 </resources>

@@ -42,3 +42,52 @@ data class CashMove(val date: LocalDate, val signed: Long)
 
 /** S10 breakdown for one day. All values ≥ 0. */
 data class CashDay(val date: LocalDate, val cashIn: Long, val cashOut: Long, val sale: Long, val cashInHand: Long)
+
+/** One S10 row (US-13). In rows first, then out rows, in the order the screen shows them. */
+enum class CashRow(val cashIn: Boolean) {
+    /** শুরুর ক্যাশ: only on the day of the opening count (R-C5). */
+    OPENING(true),
+
+    /** ক্যাশ বেচা */
+    CASH_SALE(true),
+
+    /** বাকি আদায়: customer পেলাম (R-C2). */
+    DUE_COLLECTED(true),
+
+    /** মালিক দিল */
+    OWNER_IN(true),
+
+    /** ক্যাশ মিলানো that added cash. */
+    ADJUST_IN(true),
+
+    /** ক্যাশ কেনা */
+    CASH_PURCHASE(false),
+
+    /** খরচ */
+    EXPENSE(false),
+
+    /** পেমেন্ট দেয়া: supplier দিলাম (R-C2). */
+    SUPPLIER_PAYMENT(false),
+
+    /** মালিক নিল */
+    OWNER_OUT(false),
+
+    /** ক্যাশ মিলানো that took cash out. */
+    ADJUST_OUT(false),
+}
+
+/** A party entry of one day, with what S10 needs to show it. */
+data class PartyCashEntry(val type: PartyType, val partyName: String, val txn: PartyTxn)
+
+/**
+ * S10 for one day: [day] as the SQL computes it, and the amount of every row (R-C2), which add up
+ * to [CashDay.cashIn] and [CashDay.cashOut]. [partyNames] lists who paid or was paid, for the
+ * বাকি আদায় and পেমেন্ট দেয়া rows, in entry order without repeats.
+ */
+data class CashDayBreakdown(
+    val day: CashDay,
+    val rows: Map<CashRow, Long>,
+    val partyNames: Map<CashRow, List<String>> = emptyMap(),
+) {
+    fun amount(row: CashRow): Long = rows[row] ?: 0
+}

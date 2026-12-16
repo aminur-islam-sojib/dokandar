@@ -3,6 +3,7 @@ package com.dokandar.core.data
 import com.dokandar.core.domain.model.CashDay
 import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.CashKind
+import com.dokandar.core.domain.model.CashRow
 import com.dokandar.core.domain.model.Party
 import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
@@ -93,6 +94,10 @@ class CashRepositoryTest : DbTest() {
         for (d in 1..28) {
             assertEquals("cash in hand on $d", cashInHand(moves, day(d)), cash.cashInHand(SHOP, day(d)))
             assertEquals("day $d", cashDay(entries, moves, day(d)), cash.observeDay(SHOP, day(d)).first())
+            // S10 rows add up to the SQL in and out.
+            val b = cash.observeBreakdown(SHOP, day(d)).first()
+            assertEquals("in on $d", b.day.cashIn, b.rows.filterKeys { it.cashIn }.values.sum())
+            assertEquals("out on $d", b.day.cashOut, b.rows.filterKeys { !it.cashIn }.values.sum())
         }
     }
 
@@ -117,5 +122,39 @@ class CashRepositoryTest : DbTest() {
         val purchase = entry(CashKind.CASH_PURCHASE, 5_000, 2)
         val ownerIn = cash.addEntry(SHOP, CashEntry("", CashKind.OWNER_IN, 4_000, day(2), 0, linkedEntryId = purchase))
         assertEquals(ownerIn, cash.linkedOwnerIn(purchase)?.id)
+    }
+
+    @Test
+    fun breakdownByRowWithPartyNames() = runTest {
+        val sadiq = parties.addParty(SHOP, Party("", PartyType.CUSTOMER, "সাদিক", openingDate = day(1)))
+        val karim = parties.addParty(SHOP, Party("", PartyType.CUSTOMER, "করিম", openingDate = day(1)))
+        val pran = parties.addParty(SHOP, Party("", PartyType.SUPPLIER, "প্রাণ", openingDate = day(1)))
+        entry(CashKind.OWNER_IN, 100_000, 2)
+        entry(CashKind.CASH_SALE, 80_000, 2)
+        parties.addTxn(SHOP, PartyTxn("", pran, gave = 100_000, got = 120_000, day(2), 0))
+        parties.addTxn(SHOP, PartyTxn("", karim, gave = 0, got = 5_000, day(2), 0))
+        parties.addTxn(SHOP, PartyTxn("", sadiq, gave = 0, got = 2_000, day(2), 0))
+        parties.addTxn(SHOP, PartyTxn("", karim, gave = 0, got = 1_000, day(2), 0))
+        parties.addTxn(SHOP, PartyTxn("", sadiq, gave = 0, got = 9_000, day(3), 0)) // another day
+
+        val b = cash.observeBreakdown(SHOP, day(2)).first()
+
+        assertEquals(CashDay(day(2), cashIn = 188_000, cashOut = 100_000, sale = 80_000, cashInHand = 88_000), b.day)
+        assertEquals(100_000L, b.amount(CashRow.OWNER_IN))
+        assertEquals(80_000L, b.amount(CashRow.CASH_SALE))
+        assertEquals(8_000L, b.amount(CashRow.DUE_COLLECTED))
+        assertEquals(100_000L, b.amount(CashRow.SUPPLIER_PAYMENT))
+        assertEquals(0L, b.amount(CashRow.EXPENSE))
+        assertEquals(listOf("করিম", "সাদিক"), b.partyNames[CashRow.DUE_COLLECTED])
+        assertEquals(listOf("প্রাণ"), b.partyNames[CashRow.SUPPLIER_PAYMENT])
+    }
+
+    @Test
+    fun openingCashIsSavedOnce() = runTest {
+        assertTrue(cash.setOpeningCash(SHOP, 0, day(5)))
+        assertTrue(cash.hasOpeningCash(SHOP))
+        assertFalse(cash.setOpeningCash(SHOP, 50_000, day(6)))
+        assertEquals(0L, cash.cashInHand(SHOP, day(6)))
+        assertEquals(CashKind.OPENING_CASH, cash.observeEntries(SHOP, day(5)).first().single().kind)
     }
 }

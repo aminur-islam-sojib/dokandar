@@ -31,3 +31,6 @@ data class HomeTotalsRow(val totalPabo: Long, val totalDebo: Long)
 data class CashDayRow(val cashIn: Long, val cashOut: Long, val sale: Long, val cashInHand: Long)
 
 data class ProductWithUnit(@Embedded val product: ProductEntity, val unitName: String)
+
+/** A party entry with its party's type and name (S10 rows). */
+data class PartyTxnWithParty(@Embedded val txn: PartyTxnEntity, val partyType: PartyType, val partyName: String)

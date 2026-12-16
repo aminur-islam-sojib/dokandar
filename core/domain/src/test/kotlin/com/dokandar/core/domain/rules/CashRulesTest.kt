@@ -3,6 +3,8 @@ package com.dokandar.core.domain.rules
 import com.dokandar.core.domain.cash
 import com.dokandar.core.domain.dec
 import com.dokandar.core.domain.model.CashKind
+import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.tk
 import com.dokandar.core.domain.txn
@@ -79,5 +81,62 @@ class CashRulesTest {
         assertEquals(tk(800), day.sale)
         assertEquals(tk(1_800), day.cashIn)
         assertEquals(tk(1_000), day.cashOut)
+    }
+
+    @Test
+    fun `US-13 demo day rows add up to in and out`() {
+        val entries = listOf(ownerIn, sale)
+        val party = listOf(PartyCashEntry(PartyType.SUPPLIER, "প্রাণ", supplierPayment.second))
+        val rows = cashRows(entries, party)
+        assertEquals(
+            mapOf(
+                CashRow.OWNER_IN to tk(1_000),
+                CashRow.CASH_SALE to tk(800),
+                CashRow.SUPPLIER_PAYMENT to tk(1_000),
+            ),
+            rows,
+        )
+        val day = cashDay(entries, cashMoves(entries, listOf(supplierPayment)), dec(15))
+        assertEquals(day.cashIn, rows.filterKeys { it.cashIn }.values.sum())
+        assertEquals(day.cashOut, rows.filterKeys { !it.cashIn }.values.sum())
+        assertEquals(mapOf(CashRow.SUPPLIER_PAYMENT to listOf("প্রাণ")), cashRowParties(party))
+    }
+
+    @Test
+    fun `US-13 every kind lands in its row and adjustments go by sign`() {
+        val entries = listOf(
+            cash(CashKind.OPENING_CASH, tk(500)),
+            cash(CashKind.CASH_PURCHASE, tk(100)),
+            cash(CashKind.EXPENSE, tk(50)),
+            cash(CashKind.OWNER_OUT, tk(20)),
+            cash(CashKind.ADJUSTMENT, tk(30)),
+            cash(CashKind.ADJUSTMENT, -tk(10)),
+            cash(CashKind.CASH_SALE, tk(5)),
+            cash(CashKind.CASH_SALE, tk(7)),
+        )
+        val party = listOf(
+            PartyCashEntry(PartyType.CUSTOMER, "সাদিক", txn(got = tk(200))),
+            PartyCashEntry(PartyType.CUSTOMER, "করিম", txn(got = tk(100))),
+            PartyCashEntry(PartyType.CUSTOMER, "সাদিক", txn(got = tk(50))),
+            // Credit sale and goods on credit touch no cash, so no row and no name.
+            PartyCashEntry(PartyType.CUSTOMER, "রহিম", txn(gave = tk(900))),
+            PartyCashEntry(PartyType.SUPPLIER, "প্রাণ", txn(got = tk(1_200))),
+        )
+        val rows = cashRows(entries, party)
+        assertEquals(tk(500), rows[CashRow.OPENING])
+        assertEquals(tk(12), rows[CashRow.CASH_SALE])
+        assertEquals(tk(350), rows[CashRow.DUE_COLLECTED])
+        assertEquals(tk(30), rows[CashRow.ADJUST_IN])
+        assertEquals(tk(10), rows[CashRow.ADJUST_OUT])
+        assertEquals(tk(100), rows[CashRow.CASH_PURCHASE])
+        assertEquals(tk(50), rows[CashRow.EXPENSE])
+        assertEquals(tk(20), rows[CashRow.OWNER_OUT])
+        assertEquals(null, rows[CashRow.SUPPLIER_PAYMENT])
+        assertEquals(mapOf(CashRow.DUE_COLLECTED to listOf("সাদিক", "করিম")), cashRowParties(party))
+
+        val moves = cashMoves(entries, party.map { it.type to it.txn })
+        val day = cashDay(entries, moves, dec(15))
+        assertEquals(day.cashIn, rows.filterKeys { it.cashIn }.values.sum())
+        assertEquals(day.cashOut, rows.filterKeys { !it.cashIn }.values.sum())
     }
 }

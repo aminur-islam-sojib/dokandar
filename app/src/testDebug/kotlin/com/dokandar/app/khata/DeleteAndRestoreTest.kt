@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -56,6 +57,13 @@ abstract class DeleteAndRestoreTestBase(theme: String) : AppTest(theme) {
 
     private fun waitGone(text: String) = compose.waitUntil(10_000) { count(text) == 0 }
 
+    /** S07's delete icon stays disabled until the entry has loaded from Room. */
+    private fun clickDeleteOnceLoaded() {
+        val delete = hasContentDescription("লেনদেন ডিলিট করুন") and isEnabled()
+        compose.waitUntil(10_000) { compose.onAllNodes(delete).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(delete).performClick()
+    }
+
     private fun seed() = runBlocking {
         seeder.seedDemo()
         settings.setOnboardingDone(true)
@@ -84,7 +92,7 @@ abstract class DeleteAndRestoreTestBase(theme: String) : AppTest(theme) {
         // US-08: tapping the entry opens it in S07 for editing.
         compose.onNodeWithText("১৬ ডিসে", substring = true).performClick()
         waitFor("কাস্টমার · লেনদেন এডিট")
-        compose.onNodeWithContentDescription("লেনদেন ডিলিট করুন").performClick()
+        clickDeleteOnceLoaded()
         waitFor("লেনদেনটি ডিলিট করবেন?")
         shot("s07-delete-confirm")
         compose.onNodeWithText("ডিলিট করুন").performClick()
@@ -106,7 +114,7 @@ abstract class DeleteAndRestoreTestBase(theme: String) : AppTest(theme) {
         openSadiq()
         compose.onNodeWithText("১৬ ডিসে", substring = true).performClick()
         waitFor("কাস্টমার · লেনদেন এডিট")
-        compose.onNodeWithContentDescription("লেনদেন ডিলিট করুন").performClick()
+        clickDeleteOnceLoaded()
         waitFor("লেনদেনটি ডিলিট করবেন?")
         compose.onNodeWithText("ডিলিট করুন").performClick()
         waitFor("আনডু")

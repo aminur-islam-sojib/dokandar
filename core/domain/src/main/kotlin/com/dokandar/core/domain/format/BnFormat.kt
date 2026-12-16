@@ -21,6 +21,11 @@ object BnFormat {
         "জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন",
         "জুলাই", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে",
     )
+
+    /** Monday first, as kotlinx DayOfWeek. */
+    private val weekdaysBn = listOf("সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার")
+    private val weekdaysEn = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
     private val monthsEn = listOf(
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December",
@@ -80,6 +85,10 @@ object BnFormat {
         val month = (if (bangla) monthsBn else monthsEn)[d.month.number - 1]
         return digits("${d.day}", bangla) + " " + month + ", " + digits("${d.year}", bangla)
     }
+
+    /** 2026-12-15 → "১৫ ডিসেম্বর, মঙ্গলবার" (Bangla) or "15 December, Tuesday", for the S10 date switcher. */
+    fun dayMonthWeekday(d: LocalDate, bangla: Boolean = true): String =
+        dayMonth(d, bangla) + ", " + (if (bangla) weekdaysBn else weekdaysEn)[d.dayOfWeek.ordinal]
 
     /** 2026-12-15 → "১৫ ডিসেম্বর" (Bangla) or "15 December", for the খাতা header date. */
     fun dayMonth(d: LocalDate, bangla: Boolean = true): String {

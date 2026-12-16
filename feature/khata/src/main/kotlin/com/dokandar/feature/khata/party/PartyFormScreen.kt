@@ -63,6 +63,7 @@ import com.dokandar.core.designsystem.component.BannerKind
 import com.dokandar.core.designsystem.component.DkBanner
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkFilterChip
+import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
 import com.dokandar.core.designsystem.component.DkSegmented
 import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextField
@@ -77,7 +78,6 @@ import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.rules.InputError
 import com.dokandar.core.domain.rules.Limits
 import com.dokandar.feature.khata.R
-import com.dokandar.feature.khata.common.PastDatePickerDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -364,7 +364,7 @@ private fun OpeningSection(state: PartyFormUiState, opening: TextFieldState, act
         }
     }
     if (picking) {
-        PastDatePickerDialog(
+        DkPastDatePickerDialog(
             today = state.today,
             selected = state.openingDate,
             onPick = actions.onOpeningDateChange,

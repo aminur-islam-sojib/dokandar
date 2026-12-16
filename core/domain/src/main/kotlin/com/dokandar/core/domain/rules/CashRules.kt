@@ -4,6 +4,8 @@ import com.dokandar.core.domain.model.CashDay
 import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.CashMove
+import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
 import kotlinx.datetime.LocalDate
@@ -57,3 +59,44 @@ fun cashDay(entries: List<CashEntry>, moves: List<CashMove>, date: LocalDate): C
  * [cashAtEndOfEntryDate] (computed without the new entry). 0 means no prompt. Later dates are not checked.
  */
 fun shortfall(cashAtEndOfEntryDate: Long, outAmount: Long): Long = (outAmount - cashAtEndOfEntryDate).coerceAtLeast(0)
+
+/** Which S10 row a cash entry belongs to (R-C2). A signed ADJUSTMENT goes in or out by its sign. */
+fun cashRow(entry: CashEntry): CashRow = when (entry.kind) {
+    CashKind.OPENING_CASH -> CashRow.OPENING
+    CashKind.CASH_SALE -> CashRow.CASH_SALE
+    CashKind.OWNER_IN -> CashRow.OWNER_IN
+    CashKind.CASH_PURCHASE -> CashRow.CASH_PURCHASE
+    CashKind.EXPENSE -> CashRow.EXPENSE
+    CashKind.OWNER_OUT -> CashRow.OWNER_OUT
+    CashKind.ADJUSTMENT -> if (entry.amount >= 0) CashRow.ADJUST_IN else CashRow.ADJUST_OUT
+}
+
+/** Which S10 row a party entry belongs to, or null if it touches no cash (R-C2). */
+fun cashRow(type: PartyType, txn: PartyTxn): CashRow? = when {
+    cashEffect(type, txn.gave, txn.got) == 0L -> null
+    type == PartyType.CUSTOMER -> CashRow.DUE_COLLECTED
+    else -> CashRow.SUPPLIER_PAYMENT
+}
+
+/**
+ * US-13: S10 rows for one day from that day's cash entries and party entries. Amounts are ≥ 0;
+ * in rows add up to [CashDay.cashIn] and out rows to [CashDay.cashOut].
+ */
+fun cashRows(entries: List<CashEntry>, partyEntries: List<PartyCashEntry>): Map<CashRow, Long> {
+    val rows = mutableMapOf<CashRow, Long>()
+    entries.forEach { e ->
+        val row = cashRow(e)
+        rows[row] = (rows[row] ?: 0) + kotlin.math.abs(cashEffect(e.kind, e.amount))
+    }
+    partyEntries.forEach { p ->
+        val row = cashRow(p.type, p.txn) ?: return@forEach
+        rows[row] = (rows[row] ?: 0) + kotlin.math.abs(cashEffect(p.type, p.txn.gave, p.txn.got))
+    }
+    return rows
+}
+
+/** Names for the বাকি আদায় and পেমেন্ট দেয়া rows, in entry order, each name once. */
+fun cashRowParties(partyEntries: List<PartyCashEntry>): Map<CashRow, List<String>> = partyEntries
+    .mapNotNull { p -> cashRow(p.type, p.txn)?.let { it to p.partyName } }
+    .groupBy({ it.first }, { it.second })
+    .mapValues { (_, names) -> names.distinct() }

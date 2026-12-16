@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dk_key_divide">Divide</string>
+    <string name="dk_key_times">Times</string>
+    <string name="dk_key_minus">Minus</string>
+    <string name="dk_key_plus">Plus</string>
+    <string name="dk_key_equals">Equals</string>
+    <string name="dk_key_backspace">Delete</string>
+    <string name="dk_date_ok">OK</string>
+    <string name="dk_date_cancel">Cancel</string>
+</resources>

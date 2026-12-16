@@ -73,8 +73,6 @@
     <string name="party_form_save">সেভ করুন</string>
     <string name="party_form_contact_unreadable">কন্ট্যাক্টটি পড়া গেল না। নাম আর নম্বর লিখে দিন।</string>
     <string name="party_form_photo_unreadable">ছবিটি খোলা গেল না।</string>
-    <string name="party_form_date_ok">ঠিক আছে</string>
-    <string name="party_form_date_cancel">বাতিল</string>
     <string name="ledger_back">পেছনে যান</string>
     <string name="ledger_more">আরও অপশন</string>
     <string name="ledger_menu_statement">স্টেটমেন্ট</string>
@@ -117,12 +115,6 @@
     <string name="entry_photo_remove">ছবি সরান</string>
     <string name="entry_photo_unreadable">ছবিটা খোলা গেল না। আরেকটা ছবি দিন।</string>
     <string name="entry_camera_unavailable">ক্যামেরা খোলা গেল না। গ্যালারি থেকে ছবি দিন।</string>
-    <string name="entry_key_divide">ভাগ</string>
-    <string name="entry_key_times">গুণ</string>
-    <string name="entry_key_minus">বিয়োগ</string>
-    <string name="entry_key_plus">যোগ</string>
-    <string name="entry_key_equals">সমান</string>
-    <string name="entry_key_backspace">মুছুন</string>
     <string name="entry_save">সেভ করুন</string>
     <string name="entry_error_both_zero">দিলাম বা পেলাম, অন্তত একটিতে টাকা লিখুন।</string>
     <string name="entry_error_negative">ফল শূন্যের নিচে। অংকটা ঠিক করুন।</string>

@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cashbox_title">ক্যাশবক্স</string>
-    <string name="cashbox_coming_soon">দিনের নগদ হিসাব এখানে আসবে।</string>
+    <string name="cashbox_hide_amounts">টাকার অংক লুকান</string>
+    <string name="cashbox_show_amounts">টাকার অংক দেখান</string>
+    <string name="cashbox_today">আজ</string>
+    <string name="cashbox_yesterday">গতকাল</string>
+    <string name="cashbox_previous_day">আগের দিন</string>
+    <string name="cashbox_next_day">পরের দিন</string>
+    <string name="cashbox_pick_date">তারিখ বাছুন</string>
+    <string name="cashbox_in_hand">ক্যাশে আছে</string>
+    <string name="cashbox_sale">আজকের বেচা</string>
+    <string name="cashbox_day_sale">দিনের বেচা</string>
+    <string name="cashbox_in_title">ক্যাশ এল (+)</string>
+    <string name="cashbox_out_title">ক্যাশ গেল (−)</string>
+    <string name="cashbox_row_opening">শুরুর ক্যাশ</string>
+    <string name="cashbox_row_cash_sale">ক্যাশ বেচা</string>
+    <string name="cashbox_row_due_collected">বাকি আদায়</string>
+    <string name="cashbox_row_owner_in">মালিক দিল</string>
+    <string name="cashbox_row_adjust_in">ক্যাশ মিলানো (+)</string>
+    <string name="cashbox_row_cash_purchase">ক্যাশ কেনা</string>
+    <string name="cashbox_row_expense">খরচ</string>
+    <string name="cashbox_row_supplier_payment">পেমেন্ট দেয়া</string>
+    <string name="cashbox_row_owner_out">মালিক নিল</string>
+    <string name="cashbox_row_adjust_out">ক্যাশ মিলানো (−)</string>
+    <string name="cashbox_more_parties">+%1$s</string>
+    <string name="cashbox_entry">ক্যাশ এন্ট্রি</string>
+    <string name="cashbox_next_step">এই অংশ পরের আপডেটে আসছে।</string>
+    <string name="cashbox_opening_title">আজ ক্যাশবক্সে কত টাকা আছে?</string>
+    <string name="cashbox_opening_hint">ড্রয়ারের টাকা গুনে লিখুন। খালি থাকলে ৳০ রেখেই সেভ করুন।</string>
+    <string name="cashbox_opening_save">সেভ করুন</string>
+    <string name="cashbox_opening_later">পরে</string>
+    <string name="cashbox_error_invalid">হিসাবটি ঠিক নেই</string>
+    <string name="cashbox_error_too_large">অংকটি অনেক বড়</string>
 </resources>

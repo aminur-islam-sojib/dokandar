@@ -9,11 +9,17 @@ import com.dokandar.core.data.db.toDb
 import com.dokandar.core.data.db.toDomain
 import com.dokandar.core.data.util.NewId
 import com.dokandar.core.domain.model.CashDay
+import com.dokandar.core.domain.model.CashDayBreakdown
 import com.dokandar.core.domain.model.CashEntry
+import com.dokandar.core.domain.model.CashKind
+import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.repository.CashRepository
+import com.dokandar.core.domain.rules.cashRowParties
+import com.dokandar.core.domain.rules.cashRows
 import com.dokandar.core.domain.util.NowMillis
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -28,6 +34,23 @@ internal class RoomCashRepository @Inject constructor(
 
     override fun observeDay(businessId: String, date: LocalDate): Flow<CashDay> =
         dao.observeDay(businessId, date.toDb()).map { CashDay(date, it.cashIn, it.cashOut, it.sale, it.cashInHand) }
+
+    override fun observeBreakdown(businessId: String, date: LocalDate): Flow<CashDayBreakdown> = combine(
+        observeDay(businessId, date),
+        observeEntries(businessId, date),
+        dao.observeDayPartyTxns(businessId, date.toDb()),
+    ) { day, entries, txns ->
+        val party = txns.map { PartyCashEntry(it.partyType, it.partyName, it.txn.toDomain()) }
+        CashDayBreakdown(day, cashRows(entries, party), cashRowParties(party))
+    }
+
+    /** R-C5: one opening count only; the check and the insert share a transaction. */
+    override suspend fun setOpeningCash(businessId: String, amount: Long, date: LocalDate): Boolean =
+        db.withTransaction {
+            if (dao.hasOpeningCash(businessId)) return@withTransaction false
+            addEntry(businessId, CashEntry("", CashKind.OPENING_CASH, amount, date, createdAt = 0))
+            true
+        }
 
     override fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>> =
         dao.observeEntries(businessId, date.toDb()).map { rows -> rows.map { it.toDomain() } }

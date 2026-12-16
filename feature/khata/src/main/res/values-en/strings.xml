@@ -73,8 +73,6 @@
     <string name="party_form_save">Save</string>
     <string name="party_form_contact_unreadable">Could not read that contact. Type the name and number.</string>
     <string name="party_form_photo_unreadable">Could not open that photo.</string>
-    <string name="party_form_date_ok">OK</string>
-    <string name="party_form_date_cancel">Cancel</string>
     <string name="ledger_back">Go back</string>
     <string name="ledger_more">More options</string>
     <string name="ledger_menu_statement">Statement</string>
@@ -116,12 +114,6 @@
     <string name="entry_photo_remove">Remove photo</string>
     <string name="entry_photo_unreadable">Couldn\'t open that photo. Try another one.</string>
     <string name="entry_camera_unavailable">Couldn\'t open the camera. Pick a photo from the gallery.</string>
-    <string name="entry_key_divide">Divide</string>
-    <string name="entry_key_times">Times</string>
-    <string name="entry_key_minus">Minus</string>
-    <string name="entry_key_plus">Plus</string>
-    <string name="entry_key_equals">Equals</string>
-    <string name="entry_key_backspace">Delete</string>
     <string name="entry_save">Save</string>
     <string name="entry_error_both_zero">Enter an amount in Gave or Got.</string>
     <string name="entry_error_negative">The result is below zero. Fix the sum.</string>

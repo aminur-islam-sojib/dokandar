@@ -80,4 +80,11 @@ class BnFormatTimeAndPhoneTest {
         assertEquals("01711-000000", BnFormat.phone("01711000000", bangla = false))
         assertEquals("+1 555", BnFormat.phone("+1 555", bangla = false))
     }
+
+    @Test
+    fun dayMonthWeekdayForTheDateSwitcher() {
+        assertEquals("১৫ ডিসেম্বর, মঙ্গলবার", BnFormat.dayMonthWeekday(LocalDate(2026, 12, 15)))
+        assertEquals("15 December, Tuesday", BnFormat.dayMonthWeekday(LocalDate(2026, 12, 15), bangla = false))
+        assertEquals("২০ ডিসেম্বর, রবিবার", BnFormat.dayMonthWeekday(LocalDate(2026, 12, 20)))
+    }
 }
