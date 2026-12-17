@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dokandar.core.domain.model.AppLanguage
 import com.dokandar.core.domain.model.AppSettings
+import com.dokandar.core.domain.model.BUILT_IN_UNITS
 import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.model.DigitsMode
 import com.dokandar.core.domain.model.PinHash
@@ -81,7 +82,7 @@ class SettingsAndBusinessTest : DbTest() {
 
         assertEquals(id, settings.settings.first().activeBusinessId)
         assertEquals(Business(id, "নতুন দোকান", phone = "01000000000"), businesses.observeActive().first())
-        assertEquals(7, stock.observeUnits(id).first().size)
+        assertEquals(BUILT_IN_UNITS, stock.observeUnits(id).first().map { it.name })
 
         settings.setActiveBusiness(SHOP)
         assertEquals(SHOP, businesses.observeActive().first()?.id)

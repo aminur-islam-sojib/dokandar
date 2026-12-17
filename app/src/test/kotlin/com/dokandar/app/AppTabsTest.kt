@@ -43,7 +43,7 @@ abstract class AppTabsTestBase(theme: String) : AppTest(theme) {
 
         listOf(
             Triple("cashbox", "ক্যাশবক্স", "আজ ক্যাশবক্সে কত টাকা আছে?"),
-            Triple("stock", "স্টক", "মালের হিসাব এখানে আসবে।"),
+            Triple("stock", "স্টক", "এখনো কোনো প্রোডাক্ট নেই"),
             Triple("menu", "মেন্যু", "দোকানের তথ্য, ব্যাকআপ আর সেটিংস এখানে আসবে।"),
         ).forEach { (slug, label, message) ->
             compose.onNode(tab(label)).performClick()

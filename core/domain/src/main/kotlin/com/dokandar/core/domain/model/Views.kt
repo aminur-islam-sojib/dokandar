@@ -34,8 +34,8 @@ data class PartyLedger(val party: Party, val rows: List<LedgerRow>) {
 /** A built-in (কেজি, পিস, বস্তা …) or custom unit. */
 data class StockUnit(val id: String, val name: String, val builtIn: Boolean, val sortOrder: Int)
 
-/** S13 row: a product with its replayed stock (R-S1 to R-S3). */
-data class ProductStock(val product: Product, val state: StockState)
+/** S13 row: a product with its replayed stock (R-S1 to R-S3) and its latest move, if any ("শেষ বেচা ১৫ ডিসে"). */
+data class ProductStock(val product: Product, val state: StockState, val lastMove: StockMove? = null)
 
 /** S15: a product, its moves in order and the resulting stock. */
 data class ProductLedger(val product: Product, val moves: List<StockMove>, val state: StockState)

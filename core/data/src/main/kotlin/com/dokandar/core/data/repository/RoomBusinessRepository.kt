@@ -5,6 +5,7 @@ import com.dokandar.core.data.db.DokandarDatabase
 import com.dokandar.core.data.db.entity.BusinessEntity
 import com.dokandar.core.data.db.entity.UnitEntity
 import com.dokandar.core.data.util.NewId
+import com.dokandar.core.domain.model.BUILT_IN_UNITS
 import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.SettingsRepository

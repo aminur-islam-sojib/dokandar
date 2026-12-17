@@ -27,6 +27,11 @@ interface StockDao {
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun getProduct(id: String): ProductEntity?
 
+    @Query(
+        "SELECT p.*, u.name AS unitName FROM products p JOIN units u ON u.id = p.unitId WHERE p.id = :id AND p.deletedAt IS NULL",
+    )
+    suspend fun productWithUnit(id: String): ProductWithUnit?
+
     @Insert
     suspend fun insertProduct(product: ProductEntity)
 
@@ -46,6 +51,9 @@ interface StockDao {
     /** Ignores a name the business already has (unique index on businessId, name). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUnits(units: List<UnitEntity>)
+
+    @Query("UPDATE units SET sortOrder = :sortOrder WHERE businessId = :businessId AND name = :name AND builtIn = 1")
+    suspend fun setBuiltInOrder(businessId: String, name: String, sortOrder: Int)
 
     @Query("SELECT * FROM units WHERE businessId = :businessId AND name = :name")
     suspend fun unitByName(businessId: String, name: String): UnitEntity?

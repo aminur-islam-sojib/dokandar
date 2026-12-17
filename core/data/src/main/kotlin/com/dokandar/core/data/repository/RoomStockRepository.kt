@@ -10,7 +10,9 @@ import com.dokandar.core.data.db.logChange
 import com.dokandar.core.data.db.toDb
 import com.dokandar.core.data.db.toDomain
 import com.dokandar.core.data.util.NewId
+import com.dokandar.core.domain.model.BUILT_IN_UNITS
 import com.dokandar.core.domain.model.MoveDirection
+import com.dokandar.core.domain.model.Product
 import com.dokandar.core.domain.model.ProductLedger
 import com.dokandar.core.domain.model.ProductStock
 import com.dokandar.core.domain.model.StockMove
@@ -28,9 +30,6 @@ import kotlinx.coroutines.flow.map
 
 private const val PRODUCTS = "products"
 private const val MOVES = "stock_moves"
-
-/** Built-in units, in the order the unit picker shows them. */
-internal val BUILT_IN_UNITS = listOf("কেজি", "গ্রাম", "লিটার", "পিস", "প্যাকেট", "বস্তা", "ডজন")
 
 /**
  * The replayed stock. Writes are checked (R-S6), so a stored history never goes below zero;
@@ -55,7 +54,11 @@ internal class RoomStockRepository @Inject constructor(
     override fun observeProducts(businessId: String): Flow<List<ProductStock>> =
         combine(dao.observeProducts(businessId), dao.observeMoves(businessId)) { products, moves ->
             val byProduct = moves.groupBy({ it.productId }, { it.toDomain() })
-            products.map { ProductStock(it.toDomain(), stateOf(byProduct[it.product.id].orEmpty())) }
+            products.map {
+                val own = byProduct[it.product.id].orEmpty()
+                // Moves arrive in replay order (date, then createdAt), so the last one is the latest.
+                ProductStock(it.toDomain(), stateOf(own), own.lastOrNull())
+            }
         }
 
     override fun observeLedger(productId: String): Flow<ProductLedger?> =
@@ -69,13 +72,17 @@ internal class RoomStockRepository @Inject constructor(
     override fun observeUnits(businessId: String): Flow<List<StockUnit>> =
         dao.observeUnits(businessId).map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun ensureBuiltInUnits(businessId: String) {
+    override suspend fun ensureBuiltInUnits(businessId: String) = db.withTransaction {
         dao.insertUnits(
             BUILT_IN_UNITS.mapIndexed { i, name ->
                 UnitEntity(newId(), businessId, name, builtIn = true, sortOrder = i)
             },
         )
+        // Shops made before the list grew (M5.1) keep their rows; only the order is brought up to date.
+        BUILT_IN_UNITS.forEachIndexed { i, name -> dao.setBuiltInOrder(businessId, name, i) }
     }
+
+    override suspend fun getProduct(productId: String): Product? = dao.productWithUnit(productId)?.toDomain()
 
     override suspend fun addUnit(businessId: String, name: String): String = db.withTransaction {
         val trimmed = name.trim()

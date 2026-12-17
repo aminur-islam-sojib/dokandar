@@ -4,7 +4,33 @@ import kotlinx.datetime.LocalDate
 
 enum class MoveDirection { IN, OUT }
 
-data class Product(val id: String, val name: String, val unitName: String, val archived: Boolean = false)
+data class Product(
+    val id: String,
+    val name: String,
+    val unitName: String,
+    val archived: Boolean = false,
+    val unitId: String = "",
+)
+
+/**
+ * US-17: the units every shop starts with, in the order the unit picker shows them. Stored by name, so
+ * the UI can show them in English; a custom unit ("নতুন ইউনিট") is shown as typed.
+ */
+val BUILT_IN_UNITS = listOf(
+    "কেজি",
+    "গ্রাম",
+    "লিটার",
+    "পিস",
+    "টি",
+    "ডজন",
+    "বস্তা",
+    "কার্টন",
+    "প্যাকেট",
+    "সেট",
+    "বক্স",
+    "মিটার",
+    "ফুট",
+)
 
 data class StockMove(
     val id: String,

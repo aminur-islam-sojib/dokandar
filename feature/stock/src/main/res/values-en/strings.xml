@@ -1,5 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stock_title">Stock</string>
-    <string name="stock_coming_soon">Your stock will appear here.</string>
+    <string name="stock_hide_amounts">Hide amounts</string>
+    <string name="stock_show_amounts">Show amounts</string>
+    <string name="stock_total">Total stock value</string>
+    <string name="stock_count">Products: %1$s · at cost</string>
+    <string name="stock_search">Search products by name</string>
+    <string name="stock_no_match">No product called “%1$s”.</string>
+    <string name="stock_empty_title">No products yet</string>
+    <string name="stock_empty_message">Add the goods you sell, and their stock and value will show here.</string>
+    <string name="stock_tip">Tip: enter the total price when you buy, and the stock value works itself out.</string>
+    <string name="stock_add">New product</string>
+    <string name="stock_out">Out of stock</string>
+    <string name="stock_last_in">Last bought %1$s</string>
+    <string name="stock_last_out">Last sold %1$s</string>
+    <string name="stock_no_moves">Nothing bought or sold yet</string>
+    <string name="stock_open_product">Open product</string>
+    <string name="stock_qty_unit">%1$s %2$s</string>
+
+    <string name="product_title_new">New product</string>
+    <string name="product_title_edit">Edit product</string>
+    <string name="product_close">Close</string>
+    <string name="product_name">Product name *</string>
+    <string name="product_unit">Unit *</string>
+    <string name="product_unit_pick">Choose</string>
+    <string name="product_unit_choose">Choose a unit</string>
+    <string name="product_unit_selected">%1$s, selected</string>
+    <string name="product_unit_new">New unit</string>
+    <string name="product_unit_new_label">Unit name</string>
+    <string name="product_unit_new_hint">For example: hali, yard</string>
+    <string name="product_unit_add">Add</string>
+    <string name="product_cancel">Cancel</string>
+    <string name="product_opening_qty">Opening stock</string>
+    <string name="product_opening_cost">Total cost</string>
+    <string name="product_opening_help">Optional · you can add purchases and sales later.</string>
+    <string name="product_opening_average">Average %2$s per %1$s · you can add purchases and sales later.</string>
+    <string name="product_duplicate">A product with this name and unit already exists. You can still save.</string>
+    <string name="product_save">Save</string>
+    <string name="product_error_name_empty">Enter the product name</string>
+    <string name="product_error_name_long">At most 60 characters</string>
+    <string name="product_error_unit">Choose a unit</string>
+    <string name="product_error_qty_invalid">Enter a valid quantity</string>
+    <string name="product_error_qty_zero">Quantity must be above zero</string>
+    <string name="product_error_qty_decimals">At most 3 decimal places</string>
+    <string name="product_error_qty_large">At most 1,000,000</string>
+    <string name="product_error_cost_missing">Enter the total cost</string>
+    <string name="product_error_cost_zero">Cost must be above zero</string>
+    <string name="product_error_cost_invalid">Enter a valid amount</string>
+    <string name="product_error_cost_decimals">At most 2 decimal places</string>
+    <string name="product_error_cost_large">At most ৳10 crore</string>
+    <string name="product_error_unit_name">Enter a unit name (up to 20 characters)</string>
+
+    <string-array name="stock_units">
+        <item>kg</item>
+        <item>g</item>
+        <item>litre</item>
+        <item>piece</item>
+        <item>item</item>
+        <item>dozen</item>
+        <item>bag</item>
+        <item>carton</item>
+        <item>packet</item>
+        <item>set</item>
+        <item>box</item>
+        <item>metre</item>
+        <item>foot</item>
+    </string-array>
 </resources>

@@ -16,10 +16,13 @@ interface StockRepository {
 
     fun observeUnits(businessId: String): Flow<List<StockUnit>>
 
-    /** Adds the built-in units once per business (কেজি, গ্রাম, লিটার, পিস, প্যাকেট, বস্তা, ডজন). */
+    /** Adds any missing [com.dokandar.core.domain.model.BUILT_IN_UNITS] and puts them in that order; custom units follow. */
     suspend fun ensureBuiltInUnits(businessId: String)
 
     suspend fun addUnit(businessId: String, name: String): String
+
+    /** A live product with its unit, or null. */
+    suspend fun getProduct(productId: String): Product?
 
     suspend fun addProduct(businessId: String, name: String, unitId: String): String
 

@@ -1,5 +1,7 @@
 package com.dokandar.core.data
 
+import com.dokandar.core.data.db.entity.UnitEntity
+import com.dokandar.core.domain.model.BUILT_IN_UNITS
 import com.dokandar.core.domain.model.MoveDirection
 import com.dokandar.core.domain.model.StockMove
 import com.dokandar.core.domain.model.StockResult
@@ -33,10 +35,44 @@ class StockRepositoryTest : DbTest() {
         stock.ensureBuiltInUnits(SHOP)
         stock.ensureBuiltInUnits(SHOP)
         val units = stock.observeUnits(SHOP).first()
-        assertEquals(listOf("কেজি", "গ্রাম", "লিটার", "পিস", "প্যাকেট", "বস্তা", "ডজন"), units.map { it.name })
+        assertEquals(BUILT_IN_UNITS, units.map { it.name })
         assertEquals(units.first { it.name == "বস্তা" }.id, stock.addUnit(SHOP, " বস্তা "))
         stock.addUnit(SHOP, "হালি")
         assertEquals("হালি", stock.observeUnits(SHOP).first().last().name)
+    }
+
+    @Test
+    fun olderShopsGetTheNewUnitsInPickerOrder() = runTest {
+        val old = listOf("কেজি", "গ্রাম", "লিটার", "পিস", "প্যাকেট", "বস্তা", "ডজন")
+        db.stockDao().insertUnits(
+            old.mapIndexed { i, n ->
+                UnitEntity("old-$i", SHOP, n, builtIn = true, sortOrder = i)
+            },
+        )
+        stock.addUnit(SHOP, "হালি")
+        stock.ensureBuiltInUnits(SHOP)
+        val units = stock.observeUnits(SHOP).first()
+        assertEquals(BUILT_IN_UNITS + "হালি", units.map { it.name })
+        assertEquals("old-5", units.first { it.name == "বস্তা" }.id)
+    }
+
+    @Test
+    fun productComesBackWithItsUnitAndLatestMove() = runTest {
+        val p = rice()
+        val kg = stock.observeUnits(SHOP).first().first { it.name == "কেজি" }
+        assertEquals(kg.id, stock.getProduct(p)?.unitId)
+        assertEquals("কেজি", stock.getProduct(p)?.unitName)
+        assertEquals(null, stock.observeProducts(SHOP).first().single().lastMove)
+
+        stock.addMove(SHOP, buy(p, 10_000, 60_000, 3))
+        stock.addMove(SHOP, sell(p, 2_000, 5))
+        stock.addMove(SHOP, buy(p, 1_000, 6_000, 4)) // backdated: not the latest
+        val last = stock.observeProducts(SHOP).first().single().lastMove
+        assertEquals(MoveDirection.OUT, last?.direction)
+        assertEquals(day(5), last?.date)
+
+        stock.deleteProduct(p)
+        assertEquals(null, stock.getProduct(p))
     }
 
     @Test

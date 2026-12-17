@@ -56,7 +56,7 @@ internal fun CashEntryEntity.toDomain() = CashEntry(
     linkedEntryId = linkedEntryId,
 )
 
-internal fun ProductWithUnit.toDomain() = Product(product.id, product.name, unitName, product.archived)
+internal fun ProductWithUnit.toDomain() = Product(product.id, product.name, unitName, product.archived, product.unitId)
 
 internal fun UnitEntity.toDomain() = StockUnit(id, name, builtIn, sortOrder)
 

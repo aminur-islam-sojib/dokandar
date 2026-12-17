@@ -1,5 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stock_title">স্টক</string>
-    <string name="stock_coming_soon">মালের হিসাব এখানে আসবে।</string>
+    <string name="stock_hide_amounts">টাকার অংক লুকান</string>
+    <string name="stock_show_amounts">টাকার অংক দেখান</string>
+    <string name="stock_total">মোট স্টকের দাম</string>
+    <string name="stock_count">%1$sটি প্রোডাক্ট · কেনা দামে</string>
+    <string name="stock_search">প্রোডাক্টের নাম দিয়ে খুঁজুন</string>
+    <string name="stock_no_match">“%1$s” নামে কোনো প্রোডাক্ট নেই।</string>
+    <string name="stock_empty_title">এখনো কোনো প্রোডাক্ট নেই</string>
+    <string name="stock_empty_message">দোকানের মাল যোগ করুন, তাহলে স্টক আর তার দাম এখানে দেখাবে।</string>
+    <string name="stock_tip">টিপ: কেনার সময় মোট দাম দিলে স্টকের দাম নিজে থেকে হিসাব হয়।</string>
+    <string name="stock_add">নতুন প্রোডাক্ট</string>
+    <string name="stock_out">স্টক শেষ</string>
+    <string name="stock_last_in">শেষ কেনা %1$s</string>
+    <string name="stock_last_out">শেষ বেচা %1$s</string>
+    <string name="stock_no_moves">এখনো কেনা-বেচা নেই</string>
+    <string name="stock_open_product">প্রোডাক্ট খুলুন</string>
+    <string name="stock_qty_unit">%1$s %2$s</string>
+
+    <string name="product_title_new">নতুন প্রোডাক্ট</string>
+    <string name="product_title_edit">প্রোডাক্ট এডিট</string>
+    <string name="product_close">বন্ধ করুন</string>
+    <string name="product_name">প্রোডাক্টের নাম *</string>
+    <string name="product_unit">ইউনিট *</string>
+    <string name="product_unit_pick">বাছুন</string>
+    <string name="product_unit_choose">ইউনিট বাছুন</string>
+    <string name="product_unit_selected">%1$s, বাছাই করা</string>
+    <string name="product_unit_new">নতুন ইউনিট</string>
+    <string name="product_unit_new_label">ইউনিটের নাম</string>
+    <string name="product_unit_new_hint">যেমন: হালি, গজ</string>
+    <string name="product_unit_add">যোগ করুন</string>
+    <string name="product_cancel">বাতিল</string>
+    <string name="product_opening_qty">শুরুর স্টক</string>
+    <string name="product_opening_cost">মোট কেনা দাম</string>
+    <string name="product_opening_help">ঐচ্ছিক · পরে কেনা বা বেচা যোগ করা যাবে।</string>
+    <string name="product_opening_average">প্রতি %1$s গড়ে %2$s · পরে কেনা বা বেচা যোগ করা যাবে।</string>
+    <string name="product_duplicate">এই নাম আর ইউনিটে একটি প্রোডাক্ট আগেই আছে। তবুও সেভ করা যাবে।</string>
+    <string name="product_save">সেভ করুন</string>
+    <string name="product_error_name_empty">প্রোডাক্টের নাম লিখুন</string>
+    <string name="product_error_name_long">নাম ৬০ অক্ষরের বেশি হবে না</string>
+    <string name="product_error_unit">ইউনিট বাছুন</string>
+    <string name="product_error_qty_invalid">সঠিক পরিমাণ লিখুন</string>
+    <string name="product_error_qty_zero">পরিমাণ শূন্যের বেশি হতে হবে</string>
+    <string name="product_error_qty_decimals">দশমিকের পর সর্বোচ্চ ৩ ঘর</string>
+    <string name="product_error_qty_large">পরিমাণ ১০ লাখের বেশি হবে না</string>
+    <string name="product_error_cost_missing">মোট কেনা দাম লিখুন</string>
+    <string name="product_error_cost_zero">দাম শূন্যের বেশি হতে হবে</string>
+    <string name="product_error_cost_invalid">সঠিক টাকার অংক লিখুন</string>
+    <string name="product_error_cost_decimals">পয়সা সর্বোচ্চ ২ ঘর</string>
+    <string name="product_error_cost_large">৳১০ কোটির বেশি হবে না</string>
+    <string name="product_error_unit_name">ইউনিটের নাম লিখুন (২০ অক্ষরের মধ্যে)</string>
+
+    <!-- BUILT_IN_UNITS in :core:domain, in the same order. -->
+    <string-array name="stock_units">
+        <item>কেজি</item>
+        <item>গ্রাম</item>
+        <item>লিটার</item>
+        <item>পিস</item>
+        <item>টি</item>
+        <item>ডজন</item>
+        <item>বস্তা</item>
+        <item>কার্টন</item>
+        <item>প্যাকেট</item>
+        <item>সেট</item>
+        <item>বক্স</item>
+        <item>মিটার</item>
+        <item>ফুট</item>
+    </string-array>
 </resources>

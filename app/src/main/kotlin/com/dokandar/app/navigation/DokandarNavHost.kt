@@ -43,7 +43,7 @@ fun DokandarNavHost(navController: NavHostController, startWithOnboarding: Boole
         khataHome(onAddPartyClick = navController::openNewParty, onPartyClick = navController::openParty)
         partyScreens(navController)
         cashboxHome(navController, onOpenPartyEntry = navController::openPartyEntry)
-        stockHome()
+        stockHome(navController)
         menuHome(
             onRecycleBinClick = { navController.navigate(RecycleBin) },
             onDebugClick = if (DEBUG_TOOLS) navController::openDebugMenu else null,

@@ -59,7 +59,7 @@ fun partyList(
 
 private fun Char.isAsciiDigit() = this in '0'..'9'
 
-private fun asciiDigits(s: String): String = buildString(s.length) {
+internal fun asciiDigits(s: String): String = buildString(s.length) {
     s.forEach { c -> append(if (c in '০'..'৯') '0' + (c - '০') else c) }
 }
 
