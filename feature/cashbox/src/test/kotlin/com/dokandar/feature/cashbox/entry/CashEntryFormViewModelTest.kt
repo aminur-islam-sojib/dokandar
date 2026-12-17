@@ -78,7 +78,11 @@ private class FakeCash : CashRepository {
     override suspend fun setOpeningCash(businessId: String, amount: Long, date: LocalDate) = false
     override fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>> = emptyFlow()
     override suspend fun hasOpeningCash(businessId: String) = true
-    override suspend fun deleteEntry(entryId: String) = Unit
+    val deleted = mutableListOf<String>()
+    override suspend fun deleteEntry(entryId: String) {
+        deleted += entryId
+        entries.removeAll { it.id == entryId }
+    }
     override suspend fun restoreEntry(entryId: String) = Unit
     override suspend fun linkedOwnerIn(entryId: String): CashEntry? =
         entries.firstOrNull { it.linkedEntryId == entryId }
@@ -288,5 +292,37 @@ class CashEntryFormViewModelTest {
         vm.save()
         vm.saved.first()
         assertEquals(-50_000L, cash.getEntry("adj")?.amount)
+    }
+
+    @Test
+    fun deletingAnExpenseWithItsOwnerInDeletesBoth() = runTest {
+        cash.entries += CashEntry("e", CashKind.EXPENSE, 50_000, TODAY, 0)
+        cash.entries += CashEntry("own", CashKind.OWNER_IN, 50_000, TODAY, 0, linkedEntryId = "e")
+        val vm = form(entryId = "e")
+        assertEquals(50_000L, vm.state.value.linkedOwnerIn)
+        vm.delete(alsoOwnerIn = true)
+        assertEquals(DeletedCash("e", ownerInId = "own"), vm.deleted.first())
+        assertEquals(listOf("e", "own"), cash.deleted)
+        assertEquals(0L, cash.cashInHand("demo", TODAY, null, null))
+        assertEquals(1, transactions.runs)
+    }
+
+    @Test
+    fun deletingAnExpenseCanKeepItsOwnerIn() = runTest {
+        cash.entries += CashEntry("e", CashKind.EXPENSE, 50_000, TODAY, 0)
+        cash.entries += CashEntry("own", CashKind.OWNER_IN, 50_000, TODAY, 0, linkedEntryId = "e")
+        val vm = form(entryId = "e")
+        vm.delete()
+        assertEquals(DeletedCash("e"), vm.deleted.first())
+        // The owner's ৳500 stays in the drawer.
+        assertEquals(50_000L, cash.cashInHand("demo", TODAY, null, null))
+    }
+
+    @Test
+    fun aNewEntryCannotBeDeleted() {
+        val vm = form()
+        vm.delete()
+        assertTrue(cash.deleted.isEmpty())
+        assertFalse(vm.state.value.saving)
     }
 }

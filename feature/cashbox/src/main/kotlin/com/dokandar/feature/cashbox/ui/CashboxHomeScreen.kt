@@ -19,16 +19,22 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +59,7 @@ import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
 import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.DkTextButton
 import com.dokandar.core.designsystem.component.HIDDEN_AMOUNT
+import com.dokandar.core.designsystem.component.showUndo
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.DokandarTheme
@@ -64,6 +71,8 @@ import com.dokandar.core.domain.rules.CalcResult
 import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
 import com.dokandar.feature.cashbox.R
+import com.dokandar.feature.cashbox.entry.DeletedCash
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /** Test tags for UI tests. */
@@ -76,20 +85,41 @@ const val CASHBOX_TOTAL_IN_TAG = "cashbox_total_in"
 const val CASHBOX_TOTAL_OUT_TAG = "cashbox_total_out"
 const val CASHBOX_OPENING_TAG = "cashbox_opening"
 const val CASHBOX_OPENING_AMOUNT_TAG = "cashbox_opening_amount"
+const val CASHBOX_SHEET_TAG = "cashbox_sheet"
 
 /** Tag of one breakdown row's amount. */
 fun cashRowTag(row: CashRow) = "cashbox_row_${row.name.lowercase()}"
 
-/** S10 route. [onAddEntry] opens S11 for the date on screen. */
+/**
+ * S10 route. [onAddEntry] opens S11 for the date on screen; a drill-down line opens S11
+ * ([onOpenCashEntry]) or, for a party entry, S07 ([onOpenPartyEntry]). [deletedCash] is an entry
+ * S11 just deleted: S10 offers আনডু for it, then calls [onConsumeDeletedCash].
+ */
 @Composable
 fun CashboxHomeRoute(
     onAddEntry: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCashEntry: (String) -> Unit = {},
+    onOpenPartyEntry: (partyId: String, txnId: String) -> Unit = { _, _ -> },
+    deletedCash: DeletedCash? = null,
+    onConsumeDeletedCash: () -> Unit = {},
     viewModel: CashboxHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val opening by viewModel.opening.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val entryDeleted = stringResource(R.string.cashbox_entry_deleted)
+    val undo = stringResource(R.string.cashbox_undo)
+    val consume by rememberUpdatedState(onConsumeDeletedCash)
+    LaunchedEffect(deletedCash) {
+        val deleted = deletedCash ?: return@LaunchedEffect
+        consume()
+        // A scope that outlives this effect: clearing the key above would otherwise cancel the snackbar.
+        scope.launch {
+            if (snackbar.showUndo(entryDeleted, undo)) viewModel.restoreEntry(deleted.entryId, deleted.ownerInId)
+        }
+    }
     Box(modifier.fillMaxSize()) {
         CashboxHomeScreen(
             state = state,
@@ -98,6 +128,15 @@ fun CashboxHomeRoute(
             onNextDay = viewModel::nextDay,
             onPickDate = viewModel::setDate,
             onEntryClick = { (state as? CashboxUiState.Ready)?.let { onAddEntry(it.date) } },
+            onRowClick = viewModel::openRow,
+            onCloseSheet = viewModel::closeRow,
+            onItemClick = { item ->
+                viewModel.closeRow()
+                when {
+                    item.cashEntryId != null -> onOpenCashEntry(item.cashEntryId)
+                    item.partyId != null && item.txnId != null -> onOpenPartyEntry(item.partyId, item.txnId)
+                }
+            },
         )
         DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
         val prompt = opening
@@ -123,6 +162,9 @@ fun CashboxHomeScreen(
     onPickDate: (LocalDate) -> Unit,
     onEntryClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onRowClick: (CashRow) -> Unit = {},
+    onCloseSheet: () -> Unit = {},
+    onItemClick: (CashItemUi) -> Unit = {},
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     Box(
@@ -149,6 +191,7 @@ fun CashboxHomeScreen(
                         rows = state.inRows,
                         cashIn = true,
                         state = state,
+                        onRowClick = onRowClick,
                     )
                     RowsCard(
                         title = stringResource(R.string.cashbox_out_title),
@@ -157,6 +200,7 @@ fun CashboxHomeScreen(
                         rows = state.outRows,
                         cashIn = false,
                         state = state,
+                        onRowClick = onRowClick,
                     )
                 }
             }
@@ -167,6 +211,9 @@ fun CashboxHomeScreen(
                     .align(Alignment.BottomEnd)
                     .padding(Spacing.l),
             )
+            state.sheet?.let { sheet ->
+                RowSheet(sheet, hidden = state.amountsHidden, onClose = onCloseSheet, onItemClick = onItemClick)
+            }
             if (picking) {
                 DkPastDatePickerDialog(
                     today = state.today,
@@ -321,8 +368,10 @@ private fun RowsCard(
     rows: List<CashRowUi>,
     cashIn: Boolean,
     state: CashboxUiState.Ready,
+    onRowClick: (CashRow) -> Unit,
 ) {
     val tone = if (cashIn) Dk.colors.primary else Dk.colors.gave
+    val openLabel = stringResource(R.string.cashbox_sheet_open)
     fun shown(s: String) = if (state.amountsHidden) HIDDEN_AMOUNT else s
     Column(
         Modifier
@@ -365,7 +414,8 @@ private fun RowsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = 48.dp)
+                    .clickable(onClickLabel = openLabel, role = Role.Button) { onRowClick(row.row) }
                     .padding(horizontal = Spacing.l, vertical = Spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -411,6 +461,88 @@ private val CashRow.label: Int
         CashRow.OWNER_OUT -> R.string.cashbox_row_owner_out
         CashRow.ADJUST_OUT -> R.string.cashbox_row_adjust_out
     }
+
+/** US-13: the day's entries of one row. Cash entries open S11; party entries open S07. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RowSheet(sheet: CashSheetUi, hidden: Boolean, onClose: () -> Unit, onItemClick: (CashItemUi) -> Unit) {
+    val tone = if (sheet.row.cashIn) Dk.colors.primary else Dk.colors.gave
+    fun shown(s: String) = if (hidden) HIDDEN_AMOUNT else s
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Dk.colors.card,
+        modifier = Modifier.testTag(CASHBOX_SHEET_TAG),
+    ) {
+        Column(Modifier.padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl)) {
+            Row(Modifier.padding(bottom = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(sheet.row.label),
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Dk.colors.ink,
+                )
+                Text(shown(sheet.total), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = tone)
+            }
+            if (sheet.items.isEmpty()) {
+                Text(
+                    stringResource(R.string.cashbox_sheet_empty),
+                    modifier = Modifier.padding(vertical = Spacing.l),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Dk.colors.muted,
+                )
+            }
+            val partyNote = stringResource(R.string.cashbox_sheet_party_note)
+            val editLabel = stringResource(R.string.cashbox_sheet_edit)
+            sheet.items.forEachIndexed { i, item ->
+                if (i > 0) HorizontalDivider(color = Dk.colors.line)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clickable(onClickLabel = editLabel, role = Role.Button) { onItemClick(item) }
+                        .padding(vertical = Spacing.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            item.party ?: item.note ?: item.time,
+                            fontSize = 15.sp,
+                            fontWeight = if (item.party != null) FontWeight.SemiBold else FontWeight.Normal,
+                            color = Dk.colors.ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val sub = listOfNotNull(
+                            item.time.takeIf { item.party != null || item.note != null },
+                            item.note.takeIf { item.party != null },
+                            partyNote.takeIf { item.party != null },
+                        ).joinToString(" · ")
+                        if (sub.isNotEmpty()) {
+                            Text(
+                                sub,
+                                fontSize = 12.sp,
+                                color = Dk.colors.muted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Text(
+                        shown(item.amount),
+                        modifier = Modifier.padding(horizontal = Spacing.s),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tone,
+                    )
+                    Icon(DkIcons.ChevronRight, contentDescription = null, tint = Dk.colors.muted)
+                }
+            }
+        }
+    }
+}
 
 /** US-12: asked once, on the first visit. A scrim over S10 with a bottom card and the keypad. */
 @Composable

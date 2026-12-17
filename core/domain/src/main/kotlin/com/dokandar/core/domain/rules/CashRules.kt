@@ -5,6 +5,7 @@ import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.CashMove
 import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.CashRowItem
 import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
@@ -106,3 +107,16 @@ fun cashRowParties(partyEntries: List<PartyCashEntry>): Map<CashRow, List<String
     .mapNotNull { p -> cashRow(p.type, p.txn)?.let { it to p.partyName } }
     .groupBy({ it.first }, { it.second })
     .mapValues { (_, names) -> names.distinct() }
+
+/** US-13 drill-down: each row's entries, oldest first. Party entries that touch no cash are left out. */
+fun cashRowItems(entries: List<CashEntry>, partyEntries: List<PartyCashEntry>): Map<CashRow, List<CashRowItem>> {
+    val cash = entries.map { cashRow(it) to CashRowItem.Cash(it) }
+    val party = partyEntries.mapNotNull { p ->
+        cashRow(p.type, p.txn)?.let { row ->
+            row to CashRowItem.Party(p, kotlin.math.abs(cashEffect(p.type, p.txn.gave, p.txn.got)))
+        }
+    }
+    return (cash + party).groupBy({
+        it.first
+    }, { it.second }).mapValues { (_, items) -> items.sortedBy { it.createdAt } }
+}

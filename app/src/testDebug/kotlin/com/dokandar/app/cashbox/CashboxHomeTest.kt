@@ -85,9 +85,9 @@ abstract class CashboxHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithTag(CASHBOX_SALE_TAG).assertTextEquals("৳৮০০")
         compose.onNodeWithTag(CASHBOX_TOTAL_IN_TAG).assertTextEquals("৳১,৮০০")
         compose.onNodeWithTag(CASHBOX_TOTAL_OUT_TAG).assertTextEquals("৳১,০০০")
-        compose.onNodeWithTag(cashRowTag(CashRow.CASH_SALE)).assertTextEquals("৳৮০০")
-        compose.onNodeWithTag(cashRowTag(CashRow.OWNER_IN)).assertTextEquals("৳১,০০০")
-        compose.onNodeWithTag(cashRowTag(CashRow.SUPPLIER_PAYMENT)).assertTextEquals("৳১,০০০")
+        compose.onNodeWithTag(cashRowTag(CashRow.CASH_SALE), useUnmergedTree = true).assertTextEquals("৳৮০০")
+        compose.onNodeWithTag(cashRowTag(CashRow.OWNER_IN), useUnmergedTree = true).assertTextEquals("৳১,০০০")
+        compose.onNodeWithTag(cashRowTag(CashRow.SUPPLIER_PAYMENT), useUnmergedTree = true).assertTextEquals("৳১,০০০")
         compose.onNodeWithText("পেমেন্ট দেয়া").assertIsDisplayed()
         compose.onNodeWithText("প্রাণ").assertIsDisplayed()
         shot("s10-demo-day")
@@ -107,9 +107,12 @@ abstract class CashboxHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("সেভ করুন").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag(CASHBOX_OPENING_TAG).fetchSemanticsNodes().isEmpty() }
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithTag(cashRowTag(CashRow.OPENING)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag(
+                cashRowTag(CashRow.OPENING),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag(cashRowTag(CashRow.OPENING)).assertTextEquals("৳১,৫০০")
+        compose.onNodeWithTag(cashRowTag(CashRow.OPENING), useUnmergedTree = true).assertTextEquals("৳১,৫০০")
         compose.onNodeWithText("শুরুর ক্যাশ").assertIsDisplayed()
         shot("s10-today")
 

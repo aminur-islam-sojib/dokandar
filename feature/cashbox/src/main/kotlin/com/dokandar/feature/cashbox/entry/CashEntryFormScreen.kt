@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +55,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
+import com.dokandar.core.designsystem.component.DkConfirmDialog
+import com.dokandar.core.designsystem.component.DkDeleteLinkedDialog
 import com.dokandar.core.designsystem.component.DkKeypad
 import com.dokandar.core.designsystem.component.DkLowCashDialog
 import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
@@ -85,6 +88,8 @@ data class CashEntryFormActions(
     val onKey: (String) -> Unit = {},
     val onDateChange: (LocalDate) -> Unit = {},
     val onSave: () -> Unit = {},
+    /** Only while editing: asks first; true also deletes the linked মালিক দিল. */
+    val onDelete: (alsoOwnerIn: Boolean) -> Unit = {},
 )
 
 /** S11 route. [onFinish] gets the entry's ID after saving. */
@@ -93,11 +98,14 @@ fun CashEntryFormRoute(
     onClose: () -> Unit,
     onFinish: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: (DeletedCash) -> Unit = {},
     viewModel: CashEntryFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val finish by rememberUpdatedState(onFinish)
+    val deleted by rememberUpdatedState(onDelete)
     LaunchedEffect(viewModel) { viewModel.saved.collect { finish(it) } }
+    LaunchedEffect(viewModel) { viewModel.deleted.collect { deleted(it) } }
     CashEntryFormScreen(
         state = state,
         note = viewModel.note,
@@ -107,6 +115,7 @@ fun CashEntryFormRoute(
             onKey = viewModel::press,
             onDateChange = { viewModel.setDate(it) },
             onSave = viewModel::save,
+            onDelete = { viewModel.delete(it) },
         ),
         modifier = modifier,
     )
@@ -132,6 +141,34 @@ fun CashEntryFormScreen(
     val focus = LocalFocusManager.current
     var noteFocused by remember { mutableStateOf(false) }
     val tone = if (state.cashIn) Dk.colors.primary else Dk.colors.gave
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete && state.linkedOwnerIn != null) {
+        DkDeleteLinkedDialog(
+            title = stringResource(R.string.cash_entry_delete_title),
+            ownerIn = BnFormat.money(state.linkedOwnerIn, state.bangla),
+            onDeleteBoth = {
+                confirmDelete = false
+                actions.onDelete(true)
+            },
+            onKeepOwnerIn = {
+                confirmDelete = false
+                actions.onDelete(false)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    } else if (confirmDelete) {
+        DkConfirmDialog(
+            title = stringResource(R.string.cash_entry_delete_title),
+            message = stringResource(R.string.cash_entry_delete_message),
+            confirmText = stringResource(R.string.cash_entry_delete_confirm),
+            cancelText = stringResource(R.string.cash_entry_delete_cancel),
+            onConfirm = {
+                confirmDelete = false
+                actions.onDelete(false)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
     Column(
         modifier
             .fillMaxSize()
@@ -149,6 +186,17 @@ fun CashEntryFormScreen(
             ),
             onBackClick = actions.onClose,
             backLabel = stringResource(R.string.cash_entry_back),
+            actions = {
+                if (state.editing) {
+                    IconButton(onClick = { confirmDelete = true }, enabled = state.ready && !state.saving) {
+                        Icon(
+                            DkIcons.Delete,
+                            contentDescription = stringResource(R.string.cash_entry_delete),
+                            tint = Dk.colors.gave,
+                        )
+                    }
+                }
+            },
         )
         Column(
             Modifier

@@ -14,4 +14,9 @@
     <string name="dk_low_cash_hint">“Yes” adds “Owner put in %1$s” to the cashbox for you.</string>
     <string name="dk_low_cash_yes">Yes, I put it in</string>
     <string name="dk_low_cash_no">No, save anyway</string>
+    <!-- DkDeleteLinkedDialog (M4.3) -->
+    <string name="dk_linked_message">“Owner put in %1$s” was added to the cashbox for this entry. Delete that too?</string>
+    <string name="dk_linked_delete_both">Delete both</string>
+    <string name="dk_linked_keep_owner_in">Keep the owner\'s money</string>
+    <string name="dk_cancel">Cancel</string>
 </resources>

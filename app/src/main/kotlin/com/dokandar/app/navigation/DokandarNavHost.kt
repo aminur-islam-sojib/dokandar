@@ -12,6 +12,7 @@ import com.dokandar.feature.khata.navigation.KhataHome
 import com.dokandar.feature.khata.navigation.khataHome
 import com.dokandar.feature.khata.navigation.openNewParty
 import com.dokandar.feature.khata.navigation.openParty
+import com.dokandar.feature.khata.navigation.openPartyEntry
 import com.dokandar.feature.khata.navigation.partyScreens
 import com.dokandar.feature.settings.navigation.RecycleBin
 import com.dokandar.feature.settings.navigation.menuHome
@@ -41,7 +42,7 @@ fun DokandarNavHost(navController: NavHostController, startWithOnboarding: Boole
         )
         khataHome(onAddPartyClick = navController::openNewParty, onPartyClick = navController::openParty)
         partyScreens(navController)
-        cashboxHome(navController)
+        cashboxHome(navController, onOpenPartyEntry = navController::openPartyEntry)
         stockHome()
         menuHome(
             onRecycleBinClick = { navController.navigate(RecycleBin) },

@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.LowCash
 import com.dokandar.core.domain.model.PartyTxn
 import com.dokandar.core.domain.model.PartyType
@@ -70,6 +71,8 @@ data class EntryFormUiState(
     val saving: Boolean = false,
     /** S12 is up: a supplier দিলাম would leave the drawer below zero (R-C4). */
     val lowCash: LowCash? = null,
+    /** The মালিক দিল R-C4 added for the entry being edited, if any: delete asks about it (M4.3). */
+    val linkedOwnerIn: Long? = null,
 ) {
     val gave: CalcResult get() = Calculator.evaluate(gaveExpr)
     val got: CalcResult get() = Calculator.evaluate(gotExpr)
@@ -82,6 +85,9 @@ data class EntryFormUiState(
 }
 
 private fun CalcResult.paisaOrZero(): Long = (this as? CalcResult.Ok)?.paisa ?: 0L
+
+/** An entry S07 deleted, with the মালিক দিল deleted along with it, for S06's আনডু. */
+data class DeletedEntry(val txnId: String, val ownerInId: String? = null)
 
 /** One-off notes for the snackbar. */
 enum class EntryFormNote { PHOTO_UNREADABLE, CAMERA_UNAVAILABLE }
@@ -117,6 +123,7 @@ class EntryFormViewModel @Inject constructor(
     val state: StateFlow<EntryFormUiState> = _state.asStateFlow()
 
     private var loaded: PartyTxn? = null
+    private var linked: CashEntry? = null
 
     /** The content URI handed to the camera app, kept here so it survives a configuration change. */
     private var cameraUri: String? = null
@@ -126,9 +133,9 @@ class EntryFormViewModel @Inject constructor(
     /** Emits the entry's ID once saved. */
     val saved = _saved.receiveAsFlow()
 
-    private val _deleted = Channel<String>(Channel.BUFFERED)
+    private val _deleted = Channel<DeletedEntry>(Channel.BUFFERED)
 
-    /** Emits the entry's ID once deleted (US-08); S06 then offers আনডু. */
+    /** Emits what was deleted (US-08); S06 then offers আনডু. */
     val deleted = _deleted.receiveAsFlow()
 
     private val _notes = Channel<EntryFormNote>(Channel.BUFFERED)
@@ -150,6 +157,7 @@ class EntryFormViewModel @Inject constructor(
         val ledger = parties.observeLedger(partyId).first() ?: return
         val txn = txnId?.let { parties.getTxn(it) }
         loaded = txn
+        linked = txn?.let { cash.linkedOwnerIn(it.id) }
         // Editing: the preview's আগে is the balance without this entry's old amounts.
         val before = ledger.balance - (txn?.let { it.got - it.gave } ?: 0L)
         txn?.note?.let { note.setTextAndPlaceCursorAtEnd(it) }
@@ -168,6 +176,7 @@ class EntryFormViewModel @Inject constructor(
                 },
                 date = txn?.entryDate ?: s.date,
                 photoPath = txn?.photoPath,
+                linkedOwnerIn = linked?.amount,
             )
         }
     }
@@ -309,14 +318,21 @@ class EntryFormViewModel @Inject constructor(
         _saved.send(id)
     }
 
-    /** Moves the entry being edited to the recycle bin (R-D2). */
-    fun delete() {
+    /**
+     * Moves the entry being edited to the recycle bin (R-D2). With [alsoOwnerIn], the মালিক দিল
+     * R-C4 added for it goes too, in the same transaction (M4.3).
+     */
+    fun delete(alsoOwnerIn: Boolean = false) {
         val old = loaded ?: return
         if (_state.value.saving) return
         _state.update { it.copy(saving = true) }
+        val ownerIn = linked?.takeIf { alsoOwnerIn }
         viewModelScope.launch {
-            parties.deleteTxn(old.id)
-            _deleted.send(old.id)
+            transactions.run {
+                parties.deleteTxn(old.id)
+                ownerIn?.let { cash.deleteEntry(it.id) }
+            }
+            _deleted.send(DeletedEntry(old.id, ownerIn?.id))
         }
     }
 }

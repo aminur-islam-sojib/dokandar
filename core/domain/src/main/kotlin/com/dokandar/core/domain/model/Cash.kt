@@ -88,8 +88,29 @@ data class CashDayBreakdown(
     val day: CashDay,
     val rows: Map<CashRow, Long>,
     val partyNames: Map<CashRow, List<String>> = emptyMap(),
+    /** The day's cash entries and cash-moving party entries, for the drill-down lists (M4.3). */
+    val items: Map<CashRow, List<CashRowItem>> = emptyMap(),
 ) {
     fun amount(row: CashRow): Long = rows[row] ?: 0
+
+    fun items(row: CashRow): List<CashRowItem> = items[row].orEmpty()
+}
+
+/** One line of an S10 drill-down list (US-13). [amount] is ≥ 0; the row says in or out. */
+sealed interface CashRowItem {
+    val amount: Long
+    val createdAt: Long
+
+    /** Opens in S11. */
+    data class Cash(val entry: CashEntry) : CashRowItem {
+        override val amount: Long get() = kotlin.math.abs(entry.amount)
+        override val createdAt: Long get() = entry.createdAt
+    }
+
+    /** বাকি আদায় or পেমেন্ট দেয়া: edited from the party's ledger (S07), not here. */
+    data class Party(val entry: PartyCashEntry, override val amount: Long) : CashRowItem {
+        override val createdAt: Long get() = entry.txn.createdAt
+    }
 }
 
 /** R-C4: S12's figures. [cashInHand] is the date's closing cash without the entry, and may be below zero. */

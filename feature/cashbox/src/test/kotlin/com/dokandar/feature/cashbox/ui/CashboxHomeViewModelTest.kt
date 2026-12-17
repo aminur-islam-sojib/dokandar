@@ -7,14 +7,20 @@ import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.model.CashDay
 import com.dokandar.core.domain.model.CashDayBreakdown
 import com.dokandar.core.domain.model.CashEntry
+import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.CashRowItem
 import com.dokandar.core.domain.model.DigitsMode
+import com.dokandar.core.domain.model.PartyCashEntry
+import com.dokandar.core.domain.model.PartyTxn
+import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,7 +80,10 @@ private class FakeCash : CashRepository {
     override suspend fun addEntry(businessId: String, entry: CashEntry): String = error("unused")
     override suspend fun updateEntry(entry: CashEntry) = Unit
     override suspend fun deleteEntry(entryId: String) = Unit
-    override suspend fun restoreEntry(entryId: String) = Unit
+    val restored = mutableListOf<String>()
+    override suspend fun restoreEntry(entryId: String) {
+        restored += entryId
+    }
     override suspend fun linkedOwnerIn(entryId: String): CashEntry? = null
     override suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate) =
         error("unused")
@@ -122,6 +131,9 @@ class CashboxHomeViewModelTest {
     private val settings = FakeSettings()
     private val businesses = FakeBusinesses(Business("demo", "সজীব স্টোর"))
     private val privacy = InMemoryPrivacyState()
+    private val transactions = object : TransactionRunner {
+        override suspend fun <T> run(block: suspend () -> T): T = block()
+    }
 
     @Before
     fun main() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -130,7 +142,7 @@ class CashboxHomeViewModelTest {
     fun reset() = Dispatchers.resetMain()
 
     private fun vm(handle: SavedStateHandle = SavedStateHandle()) =
-        CashboxHomeViewModel(handle, cash, businesses, settings, privacy) { NOW }
+        CashboxHomeViewModel(handle, cash, transactions, businesses, settings, privacy) { NOW }
 
     private fun TestScope.ready(vm: CashboxHomeViewModel): () -> CashboxUiState.Ready {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
@@ -270,5 +282,62 @@ class CashboxHomeViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         assertEquals(CashboxUiState.Loading, vm.state.value)
         assertNull(vm.opening.value)
+    }
+
+    @Test
+    fun tappingARowListsItsEntriesAndPartyLinesSayWhereToEdit() = runTest {
+        val sale = CashEntry("s1", CashKind.CASH_SALE, 80_000, DEMO_DAY, createdAt = NOW, note = "সকালের বেচা")
+        val payment = PartyTxn("t1", "demo-pran", gave = 100_000, got = 120_000, DEMO_DAY, createdAt = NOW)
+        val pran = PartyCashEntry(PartyType.SUPPLIER, "প্রাণ", payment)
+        cash.days[DEMO_DAY] = cash.days.getValue(DEMO_DAY).copy(
+            items = mapOf(
+                CashRow.CASH_SALE to listOf(CashRowItem.Cash(sale)),
+                CashRow.SUPPLIER_PAYMENT to listOf(CashRowItem.Party(pran, 100_000)),
+            ),
+        )
+        val vm = vm(SavedStateHandle(mapOf("date" to DEMO_DAY.toString())))
+        val state = ready(vm)
+        assertNull(state().sheet)
+
+        vm.openRow(CashRow.CASH_SALE)
+        val sales = checkNotNull(state().sheet)
+        assertEquals("৳৮০০", sales.total)
+        val line = sales.items.single()
+        assertEquals("s1", line.cashEntryId)
+        assertEquals("সকালের বেচা", line.note)
+        assertEquals("৳৮০০", line.amount)
+
+        vm.openRow(CashRow.SUPPLIER_PAYMENT)
+        val party = checkNotNull(state().sheet).items.single()
+        assertEquals("প্রাণ", party.party)
+        assertEquals("demo-pran", party.partyId)
+        assertEquals("t1", party.txnId)
+        assertNull(party.cashEntryId)
+
+        vm.openRow(CashRow.EXPENSE)
+        assertTrue(checkNotNull(state().sheet).items.isEmpty())
+        // Moving to another day closes the list.
+        vm.previousDay()
+        assertNull(state().sheet)
+    }
+
+    @Test
+    fun aZeroOpeningCountStillHasARowToOpen() = runTest {
+        val opening = CashEntry("o", CashKind.OPENING_CASH, 0, TODAY, createdAt = NOW)
+        cash.days[TODAY] = CashDayBreakdown(
+            CashDay(TODAY, 0, 0, 0, 0),
+            mapOf(CashRow.OPENING to 0L),
+            items = mapOf(CashRow.OPENING to listOf(CashRowItem.Cash(opening))),
+        )
+        val state = ready(vm())
+        assertEquals(CashRow.OPENING, state().inRows.first().row)
+    }
+
+    @Test
+    fun undoRestoresTheEntryAndItsOwnerIn() = runTest {
+        val vm = vm()
+        ready(vm)
+        vm.restoreEntry("e1", ownerInId = "own")
+        assertEquals(listOf("e1", "own"), cash.restored)
     }
 }

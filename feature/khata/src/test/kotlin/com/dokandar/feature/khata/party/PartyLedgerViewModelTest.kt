@@ -6,6 +6,9 @@ import com.dokandar.core.domain.model.AppLanguage
 import com.dokandar.core.domain.model.AppSettings
 import com.dokandar.core.domain.model.BalanceSide
 import com.dokandar.core.domain.model.Business
+import com.dokandar.core.domain.model.CashDay
+import com.dokandar.core.domain.model.CashDayBreakdown
+import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.DigitsMode
 import com.dokandar.core.domain.model.HomeTotals
 import com.dokandar.core.domain.model.Party
@@ -17,9 +20,11 @@ import com.dokandar.core.domain.model.PinHash
 import com.dokandar.core.domain.model.ThemeMode
 import com.dokandar.core.domain.model.TxnVersion
 import com.dokandar.core.domain.repository.BusinessRepository
+import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.InMemoryPrivacyState
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.runningBalances
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,9 +104,45 @@ private class LedgerBusinesses : BusinessRepository {
     override suspend fun update(business: Business) = Unit
 }
 
+/** Only what S06 uses: restoring a মালিক দিল with আনডু. */
+private class FakeCash : CashRepository {
+    val restored = mutableListOf<String>()
+    override suspend fun restoreEntry(entryId: String) {
+        restored += entryId
+    }
+    override fun observeDay(businessId: String, date: LocalDate): Flow<CashDay> = emptyFlow()
+    override fun observeBreakdown(businessId: String, date: LocalDate): Flow<CashDayBreakdown> = emptyFlow()
+    override suspend fun setOpeningCash(businessId: String, amount: Long, date: LocalDate) = false
+    override fun observeEntries(businessId: String, date: LocalDate): Flow<List<CashEntry>> = emptyFlow()
+    override suspend fun cashInHand(
+        businessId: String,
+        date: LocalDate,
+        excludingPartyTxnId: String?,
+        excludingCashEntryId: String?,
+    ): Long = 0
+    override suspend fun hasOpeningCash(businessId: String) = true
+    override suspend fun getEntry(entryId: String): CashEntry? = null
+    override suspend fun addEntry(businessId: String, entry: CashEntry): String = error("unused")
+    override suspend fun updateEntry(entry: CashEntry) = Unit
+    override suspend fun deleteEntry(entryId: String) = Unit
+    override suspend fun coverShortfall(businessId: String, linkedEntryId: String, amount: Long, date: LocalDate) =
+        error("unused")
+    override suspend fun linkedOwnerIn(entryId: String): CashEntry? = null
+}
+
+private class FakeTransactions : TransactionRunner {
+    var runs = 0
+    override suspend fun <T> run(block: suspend () -> T): T {
+        runs++
+        return block()
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class PartyLedgerViewModelTest {
     private val parties = LedgerParties()
+    private val cash = FakeCash()
+    private val transactions = FakeTransactions()
     private val settings = LedgerSettings()
     private val privacy = InMemoryPrivacyState()
     private val businesses = LedgerBusinesses()
@@ -116,6 +157,8 @@ class PartyLedgerViewModelTest {
         val vm = PartyLedgerViewModel(
             SavedStateHandle(mapOf("partyId" to "pran")),
             parties,
+            cash,
+            transactions,
             settings,
             privacy,
             businesses,
@@ -272,6 +315,17 @@ class PartyLedgerViewModelTest {
         val vm = viewModel()
         vm.restoreTxn("t1")
         assertEquals(listOf("t1"), parties.restoredTxns)
+        assertTrue(cash.restored.isEmpty())
         assertFalse(vm.deletedHere)
+    }
+
+    @Test
+    fun undoAlsoRestoresTheOwnerInDeletedWithIt() = runTest {
+        parties.ledger.value = pran()
+        val vm = viewModel()
+        vm.restoreTxn("t1", ownerInId = "own")
+        assertEquals(listOf("t1"), parties.restoredTxns)
+        assertEquals(listOf("own"), cash.restored)
+        assertEquals(1, transactions.runs)
     }
 }

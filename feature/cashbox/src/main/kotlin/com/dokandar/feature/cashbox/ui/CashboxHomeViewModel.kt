@@ -7,11 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.dokandar.core.domain.format.BnFormat
 import com.dokandar.core.domain.model.CashDayBreakdown
 import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.CashRowItem
 import com.dokandar.core.domain.model.useBanglaDigits
 import com.dokandar.core.domain.repository.BusinessRepository
 import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.PrivacyState
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.CalcResult
 import com.dokandar.core.domain.rules.Calculator
 import com.dokandar.core.domain.rules.InputError
@@ -55,6 +57,25 @@ data class CashRowUi(
     val moreParties: String? = null,
 )
 
+/** One line of a drill-down list: a cash entry (opens S11) or a party entry (opens S07). */
+@Immutable
+data class CashItemUi(
+    val key: String,
+    val cashEntryId: String? = null,
+    val partyId: String? = null,
+    val txnId: String? = null,
+    /** The party, for বাকি আদায় and পেমেন্ট দেয়া. */
+    val party: String? = null,
+    val note: String? = null,
+    /** "সকাল ৯:১৫". */
+    val time: String,
+    val amount: String,
+)
+
+/** US-13: the day's entries of one row. */
+@Immutable
+data class CashSheetUi(val row: CashRow, val total: String, val items: List<CashItemUi>)
+
 sealed interface CashboxUiState {
     data object Loading : CashboxUiState
 
@@ -75,6 +96,8 @@ sealed interface CashboxUiState {
         val outRows: List<CashRowUi>,
         val bangla: Boolean,
         val amountsHidden: Boolean,
+        /** The drill-down list that is open (US-13), if any. */
+        val sheet: CashSheetUi? = null,
     ) : CashboxUiState {
         val canGoForward: Boolean get() = date < today
     }
@@ -108,6 +131,7 @@ private const val NAMES_SHOWN = 2
 class CashboxHomeViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val cash: CashRepository,
+    private val transactions: TransactionRunner,
     private val businesses: BusinessRepository,
     settings: SettingsRepository,
     private val privacy: PrivacyState,
@@ -127,14 +151,17 @@ class CashboxHomeViewModel @Inject constructor(
 
     private val shopId = businesses.observeActive().map { it?.id }.distinctUntilChanged()
 
+    private val openRow = MutableStateFlow<CashRow?>(null)
+
     val state: StateFlow<CashboxUiState> = combine(
         shopId.flatMapLatest { id ->
             if (id == null) flowOf(null) else date.flatMapLatest { d -> cash.observeBreakdown(id, d) }
         },
         settings.settings.map { useBanglaDigits(it.language, it.digits) },
         privacy.hidden,
-    ) { breakdown, bangla, hidden ->
-        breakdown?.toUi(bangla, hidden) ?: CashboxUiState.Loading
+        openRow,
+    ) { breakdown, bangla, hidden, row ->
+        breakdown?.toUi(bangla, hidden, row) ?: CashboxUiState.Loading
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CashboxUiState.Loading)
 
     init {
@@ -151,11 +178,31 @@ class CashboxHomeViewModel @Inject constructor(
     /** Future days are refused, as in the calendar. */
     fun setDate(value: LocalDate) {
         if (value > today) return
+        openRow.value = null
         date.value = value
         savedStateHandle[DATE_KEY] = value.toString()
     }
 
     fun toggleAmounts() = privacy.toggle()
+
+    /** US-13: a row was tapped; its entries open in a list. */
+    fun openRow(row: CashRow) {
+        openRow.value = row
+    }
+
+    fun closeRow() {
+        openRow.value = null
+    }
+
+    /** আনডু after S11 deleted an entry, with the মালিক দিল deleted along with it, if any. */
+    fun restoreEntry(entryId: String, ownerInId: String? = null) {
+        viewModelScope.launch {
+            transactions.run {
+                cash.restoreEntry(entryId)
+                ownerInId?.let { cash.restoreEntry(it) }
+            }
+        }
+    }
 
     fun pressOpening(key: String) = _opening.update { it?.copy(expr = Calculator.press(it.expr, key)) }
 
@@ -177,11 +224,12 @@ class CashboxHomeViewModel @Inject constructor(
         _opening.value = null
     }
 
-    private fun CashDayBreakdown.toUi(bangla: Boolean, hidden: Boolean): CashboxUiState.Ready {
+    private fun CashDayBreakdown.toUi(bangla: Boolean, hidden: Boolean, open: CashRow?): CashboxUiState.Ready {
         fun money(paisa: Long) = BnFormat.money(paisa, bangla)
         fun rows(order: List<CashRow>) = order.mapNotNull { row ->
             val amount = amount(row)
-            if (amount == 0L && row in OPTIONAL_ROWS) return@mapNotNull null
+            // A ৳0 opening count still gets its row, so it can be opened and corrected (US-12).
+            if (amount == 0L && row in OPTIONAL_ROWS && items(row).isEmpty()) return@mapNotNull null
             val names = partyNames[row].orEmpty()
             CashRowUi(
                 row = row,
@@ -211,7 +259,32 @@ class CashboxHomeViewModel @Inject constructor(
             outRows = rows(OUT_ROWS),
             bangla = bangla,
             amountsHidden = hidden,
+            sheet = open?.let { row -> CashSheetUi(row, money(amount(row)), items(row).map { it.toUi(bangla) }) },
         )
+    }
+
+    private fun CashRowItem.toUi(bangla: Boolean): CashItemUi {
+        val at = Instant.fromEpochMilliseconds(createdAt).toLocalDateTime(zone)
+        val time = BnFormat.time(at.hour, at.minute, bangla)
+        return when (this) {
+            is CashRowItem.Cash -> CashItemUi(
+                key = "c:" + entry.id,
+                cashEntryId = entry.id,
+                note = entry.note,
+                time = time,
+                amount = BnFormat.money(amount, bangla),
+            )
+
+            is CashRowItem.Party -> CashItemUi(
+                key = "p:" + entry.txn.id,
+                partyId = entry.txn.partyId,
+                txnId = entry.txn.id,
+                party = entry.partyName,
+                note = entry.txn.note,
+                time = time,
+                amount = BnFormat.money(amount, bangla),
+            )
+        }
     }
 
     private companion object {

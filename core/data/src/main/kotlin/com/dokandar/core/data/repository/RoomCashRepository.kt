@@ -14,6 +14,7 @@ import com.dokandar.core.domain.model.CashEntry
 import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.repository.CashRepository
+import com.dokandar.core.domain.rules.cashRowItems
 import com.dokandar.core.domain.rules.cashRowParties
 import com.dokandar.core.domain.rules.cashRows
 import com.dokandar.core.domain.util.NowMillis
@@ -41,7 +42,7 @@ internal class RoomCashRepository @Inject constructor(
         dao.observeDayPartyTxns(businessId, date.toDb()),
     ) { day, entries, txns ->
         val party = txns.map { PartyCashEntry(it.partyType, it.partyName, it.txn.toDomain()) }
-        CashDayBreakdown(day, cashRows(entries, party), cashRowParties(party))
+        CashDayBreakdown(day, cashRows(entries, party), cashRowParties(party), cashRowItems(entries, party))
     }
 
     /** R-C5: one opening count only; the check and the insert share a transaction. */

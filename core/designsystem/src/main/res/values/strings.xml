@@ -16,4 +16,9 @@
     <string name="dk_low_cash_hint">“হ্যাঁ” দিলে ক্যাশবক্সে “মালিক দিল %1$s” নিজে থেকেই যোগ হবে।</string>
     <string name="dk_low_cash_yes">হ্যাঁ, মালিক দিল</string>
     <string name="dk_low_cash_no">না, তবুও সেভ করুন</string>
+    <!-- DkDeleteLinkedDialog (M4.3) -->
+    <string name="dk_linked_message">এই এন্ট্রির জন্য ক্যাশবক্সে “মালিক দিল %1$s” যোগ হয়েছিল। সেটিও ডিলিট করবেন?</string>
+    <string name="dk_linked_delete_both">দুটোই ডিলিট করুন</string>
+    <string name="dk_linked_keep_owner_in">মালিক দিল রেখে দিন</string>
+    <string name="dk_cancel">বাতিল</string>
 </resources>

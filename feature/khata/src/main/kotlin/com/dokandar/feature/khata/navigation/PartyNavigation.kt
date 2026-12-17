@@ -33,6 +33,9 @@ data class EntrySaved(val txnId: String)
 /** Set on S06's back-stack entry by S07 after a delete, so S06 can offer আনডু. */
 internal const val DELETED_TXN = "deleted_txn"
 
+/** The মালিক দিল deleted with [DELETED_TXN], if any (M4.3), so আনডু brings both back. */
+internal const val DELETED_OWNER_IN = "deleted_owner_in"
+
 /** Set on the screen under S06 (normally খাতা) after the party was deleted, for its আনডু. */
 const val DELETED_PARTY_ID = "deleted_party_id"
 const val DELETED_PARTY_NAME = "deleted_party_name"
@@ -78,14 +81,21 @@ fun NavGraphBuilder.partyScreens(navController: NavHostController) {
                 navController.popBackStack()
             },
             deletedTxn = deletedTxn,
-            onConsumeDeletedTxn = { handle[DELETED_TXN] = null },
+            deletedOwnerIn = handle[DELETED_OWNER_IN],
+            onConsumeDeletedTxn = {
+                handle[DELETED_TXN] = null
+                handle[DELETED_OWNER_IN] = null
+            },
         )
     }
     composable<AddEditEntry> {
         EntryFormRoute(
             onClose = navController::popBackStack,
-            onDelete = { id ->
-                navController.previousBackStackEntry?.savedStateHandle?.set(DELETED_TXN, id)
+            onDelete = { deleted ->
+                navController.previousBackStackEntry?.savedStateHandle?.apply {
+                    set(DELETED_OWNER_IN, deleted.ownerInId)
+                    set(DELETED_TXN, deleted.txnId)
+                }
                 navController.popBackStack()
             },
             onFinish = { id ->
@@ -106,3 +116,6 @@ fun NavGraphBuilder.partyScreens(navController: NavHostController) {
 fun NavHostController.openNewParty() = navigate(AddEditParty())
 
 fun NavHostController.openParty(partyId: String) = navigate(PartyDetail(partyId))
+
+/** S07 for one entry, from outside the party's ledger (the cashbox drill-down, M4.3). */
+fun NavHostController.openPartyEntry(partyId: String, txnId: String) = navigate(AddEditEntry(partyId, txnId = txnId))

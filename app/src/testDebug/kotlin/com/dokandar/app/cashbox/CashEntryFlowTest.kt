@@ -64,9 +64,12 @@ abstract class CashEntryFlowTestBase(theme: String) : AppTest(theme) {
 
     private fun keys(vararg labels: String) = labels.forEach { key(it).performClick() }
 
-    /** Waits until the node tagged [tag] reads [text]: Room updates reach the screen a frame or two later. */
+    /**
+     * Waits until the node tagged [tag] reads [text]: Room updates reach the screen a frame or two later.
+     * Unmerged, because S10 rows are buttons that merge their amount (M4.3).
+     */
     private fun waitTag(tag: String, text: String) = compose.waitUntil(10_000) {
-        compose.onAllNodes(hasTestTag(tag) and hasText(text)).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(hasTestTag(tag) and hasText(text), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }
 
     /** The FAB's label is only in the unmerged tree (as on খাতা). */

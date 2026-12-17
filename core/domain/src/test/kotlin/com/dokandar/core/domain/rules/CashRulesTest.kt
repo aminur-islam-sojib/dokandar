@@ -4,6 +4,7 @@ import com.dokandar.core.domain.cash
 import com.dokandar.core.domain.dec
 import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.CashRow
+import com.dokandar.core.domain.model.CashRowItem
 import com.dokandar.core.domain.model.PartyCashEntry
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.tk
@@ -154,5 +155,27 @@ class CashRulesTest {
         val day = cashDay(entries, moves, dec(15))
         assertEquals(day.cashIn, rows.filterKeys { it.cashIn }.values.sum())
         assertEquals(day.cashOut, rows.filterKeys { !it.cashIn }.values.sum())
+    }
+
+    @Test
+    fun `US-13 drill-down lists each row's entries oldest first`() {
+        val sale1 = cash(CashKind.CASH_SALE, tk(5))
+        val sadiq = PartyCashEntry(PartyType.CUSTOMER, "সাদিক", txn(got = tk(200)))
+        val sale2 = cash(CashKind.CASH_SALE, tk(7))
+        val adjOut = cash(CashKind.ADJUSTMENT, -tk(10))
+        val pran = PartyCashEntry(PartyType.SUPPLIER, "প্রাণ", txn(gave = tk(1_000), got = tk(1_200)))
+        val credit = PartyCashEntry(PartyType.CUSTOMER, "রহিম", txn(gave = tk(900)))
+
+        val items = cashRowItems(listOf(sale2, sale1, adjOut), listOf(pran, sadiq, credit))
+
+        assertEquals(listOf(CashRowItem.Cash(sale1), CashRowItem.Cash(sale2)), items[CashRow.CASH_SALE])
+        assertEquals(listOf(CashRowItem.Party(sadiq, tk(200))), items[CashRow.DUE_COLLECTED])
+        assertEquals(listOf(CashRowItem.Party(pran, tk(1_000))), items[CashRow.SUPPLIER_PAYMENT])
+        assertEquals(tk(10), items[CashRow.ADJUST_OUT]?.single()?.amount)
+        // A credit sale is in no row.
+        assertEquals(5, items.values.sumOf { it.size })
+        // Each row's items add up to the row.
+        val rows = cashRows(listOf(sale2, sale1, adjOut), listOf(pran, sadiq, credit))
+        items.forEach { (row, list) -> assertEquals(rows[row], list.sumOf { it.amount }) }
     }
 }

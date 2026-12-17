@@ -70,6 +70,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkButton
 import com.dokandar.core.designsystem.component.DkConfirmDialog
+import com.dokandar.core.designsystem.component.DkDeleteLinkedDialog
 import com.dokandar.core.designsystem.component.DkKeypad
 import com.dokandar.core.designsystem.component.DkLowCashDialog
 import com.dokandar.core.designsystem.component.DkPastDatePickerDialog
@@ -105,8 +106,8 @@ data class EntryFormActions(
     val onCameraClick: () -> Unit = {},
     val onRemovePhoto: () -> Unit = {},
     val onSave: () -> Unit = {},
-    /** Only while editing: asks first, then deletes (US-08). */
-    val onDelete: () -> Unit = {},
+    /** Only while editing: asks first, then deletes (US-08); true also deletes the linked মালিক দিল. */
+    val onDelete: (alsoOwnerIn: Boolean) -> Unit = {},
 )
 
 /** S07 route. [onFinish] gets the entry's ID after saving. */
@@ -115,7 +116,7 @@ fun EntryFormRoute(
     onClose: () -> Unit,
     onFinish: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onDelete: (String) -> Unit = {},
+    onDelete: (DeletedEntry) -> Unit = {},
     viewModel: EntryFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -166,7 +167,7 @@ fun EntryFormRoute(
                 },
                 onRemovePhoto = viewModel::removePhoto,
                 onSave = viewModel::save,
-                onDelete = viewModel::delete,
+                onDelete = { viewModel.delete(it) },
             ),
         )
         DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 320.dp))
@@ -193,7 +194,21 @@ fun EntryFormScreen(
     val focus = LocalFocusManager.current
     var noteFocused by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    if (confirmDelete) {
+    if (confirmDelete && state.linkedOwnerIn != null) {
+        DkDeleteLinkedDialog(
+            title = stringResource(R.string.entry_delete_title),
+            ownerIn = BnFormat.money(state.linkedOwnerIn, state.bangla),
+            onDeleteBoth = {
+                confirmDelete = false
+                actions.onDelete(true)
+            },
+            onKeepOwnerIn = {
+                confirmDelete = false
+                actions.onDelete(false)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    } else if (confirmDelete) {
         DkConfirmDialog(
             title = stringResource(R.string.entry_delete_title),
             message = stringResource(R.string.entry_delete_message),
@@ -201,7 +216,7 @@ fun EntryFormScreen(
             cancelText = stringResource(R.string.delete_cancel),
             onConfirm = {
                 confirmDelete = false
-                actions.onDelete()
+                actions.onDelete(false)
             },
             onDismiss = { confirmDelete = false },
         )

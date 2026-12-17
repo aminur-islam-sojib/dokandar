@@ -53,4 +53,15 @@
     <string name="cash_entry_error_future">A future date can\'t be used.</string>
     <string name="cash_entry_error_note">Keep the note within 200 characters.</string>
     <string name="cash_entry_error_invalid">This sum can\'t be read.</string>
+    <string name="cash_entry_delete">Delete entry</string>
+    <string name="cash_entry_delete_title">Delete this entry?</string>
+    <string name="cash_entry_delete_message">It goes to the recycle bin and can be brought back within 30 days.</string>
+    <string name="cash_entry_delete_confirm">Delete</string>
+    <string name="cash_entry_delete_cancel">Cancel</string>
+    <string name="cashbox_entry_deleted">Entry deleted</string>
+    <string name="cashbox_undo">Undo</string>
+    <string name="cashbox_sheet_empty">Nothing of this kind on this day.</string>
+    <string name="cashbox_sheet_party_note">Change it from the party\'s khata</string>
+    <string name="cashbox_sheet_edit">Tap to edit</string>
+    <string name="cashbox_sheet_open">See this day\'s entries</string>
 </resources>

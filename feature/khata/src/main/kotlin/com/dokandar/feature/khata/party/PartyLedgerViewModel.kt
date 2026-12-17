@@ -12,9 +12,11 @@ import com.dokandar.core.domain.model.PartyLedger
 import com.dokandar.core.domain.model.PartyType
 import com.dokandar.core.domain.model.useBanglaDigits
 import com.dokandar.core.domain.repository.BusinessRepository
+import com.dokandar.core.domain.repository.CashRepository
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.core.domain.repository.PrivacyState
 import com.dokandar.core.domain.repository.SettingsRepository
+import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.reminderAmount
 import com.dokandar.core.domain.rules.sideOf
 import com.dokandar.core.domain.util.NowMillis
@@ -108,6 +110,8 @@ sealed interface PartyLedgerUiState {
 class PartyLedgerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val parties: PartyRepository,
+    private val cash: CashRepository,
+    private val transactions: TransactionRunner,
     settings: SettingsRepository,
     privacy: PrivacyState,
     businesses: BusinessRepository,
@@ -191,9 +195,14 @@ class PartyLedgerViewModel @Inject constructor(
         }
     }
 
-    /** আনডু after deleting an entry in S07. */
-    fun restoreTxn(txnId: String) {
-        viewModelScope.launch { parties.restoreTxn(txnId) }
+    /** আনডু after deleting an entry in S07, with the মালিক দিল deleted along with it, if any. */
+    fun restoreTxn(txnId: String, ownerInId: String? = null) {
+        viewModelScope.launch {
+            transactions.run {
+                parties.restoreTxn(txnId)
+                ownerInId?.let { cash.restoreEntry(it) }
+            }
+        }
     }
 
     private fun PartyLedger.toUi(bangla: Boolean, hidden: Boolean): PartyLedgerUiState.Ready {

@@ -53,4 +53,15 @@
     <string name="cash_entry_error_future">সামনের তারিখ দেওয়া যায় না।</string>
     <string name="cash_entry_error_note">নোট ২০০ অক্ষরের মধ্যে লিখুন।</string>
     <string name="cash_entry_error_invalid">অংকটা বোঝা যাচ্ছে না।</string>
+    <string name="cash_entry_delete">এন্ট্রি ডিলিট করুন</string>
+    <string name="cash_entry_delete_title">এন্ট্রিটি ডিলিট করবেন?</string>
+    <string name="cash_entry_delete_message">এন্ট্রিটি রিসাইকেল বিনে যাবে, ৩০ দিনের মধ্যে ফেরানো যাবে।</string>
+    <string name="cash_entry_delete_confirm">ডিলিট করুন</string>
+    <string name="cash_entry_delete_cancel">বাতিল</string>
+    <string name="cashbox_entry_deleted">এন্ট্রি ডিলিট হয়েছে</string>
+    <string name="cashbox_undo">আনডু</string>
+    <string name="cashbox_sheet_empty">এই দিনে এই খাতে কিছু নেই।</string>
+    <string name="cashbox_sheet_party_note">পার্টির খাতা থেকে বদলান</string>
+    <string name="cashbox_sheet_edit">এডিট করতে ছুঁয়ে দিন</string>
+    <string name="cashbox_sheet_open">এই দিনের এন্ট্রি দেখুন</string>
 </resources>

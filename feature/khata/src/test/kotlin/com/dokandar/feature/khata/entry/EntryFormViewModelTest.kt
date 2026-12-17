@@ -9,6 +9,7 @@ import com.dokandar.core.domain.model.Business
 import com.dokandar.core.domain.model.CashDay
 import com.dokandar.core.domain.model.CashDayBreakdown
 import com.dokandar.core.domain.model.CashEntry
+import com.dokandar.core.domain.model.CashKind
 import com.dokandar.core.domain.model.DigitsMode
 import com.dokandar.core.domain.model.HomeTotals
 import com.dokandar.core.domain.model.LowCash
@@ -155,9 +156,13 @@ private class FakeCash : CashRepository {
     override suspend fun getEntry(entryId: String): CashEntry? = null
     override suspend fun addEntry(businessId: String, entry: CashEntry): String = error("unused")
     override suspend fun updateEntry(entry: CashEntry) = Unit
-    override suspend fun deleteEntry(entryId: String) = Unit
+    val deletedEntries = mutableListOf<String>()
+    override suspend fun deleteEntry(entryId: String) {
+        deletedEntries += entryId
+    }
     override suspend fun restoreEntry(entryId: String) = Unit
-    override suspend fun linkedOwnerIn(entryId: String): CashEntry? = null
+    var linked: CashEntry? = null
+    override suspend fun linkedOwnerIn(entryId: String): CashEntry? = linked?.takeIf { it.linkedEntryId == entryId }
 }
 
 /** Runs the block at once; counts how many writes shared one transaction. */
@@ -317,10 +322,33 @@ class EntryFormViewModelTest {
     @Test
     fun deletingTheEditedEntryMovesItToTheBin() = runTest {
         val vm = form(txnId = "t1")
+        assertNull(vm.state.value.linkedOwnerIn)
         vm.delete()
-        assertEquals("t1", vm.deleted.first())
+        assertEquals(DeletedEntry("t1"), vm.deleted.first())
         assertEquals(listOf("t1"), parties.deleted)
         assertTrue(vm.state.value.saving)
+    }
+
+    @Test
+    fun deletingAPaymentWithItsOwnerInDeletesBothInOneTransaction() = runTest {
+        // M4.3 done-when: the supplier payment's মালিক দিল is asked about.
+        cash.linked = CashEntry("own", CashKind.OWNER_IN, 40_000, LocalDate(2026, 12, 15), 0, linkedEntryId = "t1")
+        val vm = form(txnId = "t1")
+        assertEquals(40_000L, vm.state.value.linkedOwnerIn)
+        vm.delete(alsoOwnerIn = true)
+        assertEquals(DeletedEntry("t1", ownerInId = "own"), vm.deleted.first())
+        assertEquals(listOf("t1"), parties.deleted)
+        assertEquals(listOf("own"), cash.deletedEntries)
+        assertEquals(1, transactions.runs)
+    }
+
+    @Test
+    fun deletingAPaymentCanKeepItsOwnerIn() = runTest {
+        cash.linked = CashEntry("own", CashKind.OWNER_IN, 40_000, LocalDate(2026, 12, 15), 0, linkedEntryId = "t1")
+        val vm = form(txnId = "t1")
+        vm.delete(alsoOwnerIn = false)
+        assertEquals(DeletedEntry("t1"), vm.deleted.first())
+        assertTrue(cash.deletedEntries.isEmpty())
     }
 
     @Test

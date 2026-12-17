@@ -14,13 +14,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.dokandar.app.testing.AppTest
 import com.dokandar.core.data.seed.DebugSeeder
+import com.dokandar.core.domain.format.BnFormat
 import com.dokandar.core.domain.repository.PartyRepository
 import com.dokandar.feature.khata.entry.ENTRY_KEYPAD_TAG
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,7 +76,8 @@ abstract class EntryFormTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("১২০ × ৫").assertIsDisplayed()
         compose.onNodeWithText("৳৬০০").assertIsDisplayed()
         compose.onNodeWithText("এখন পাবো ৳৩০০").assertIsDisplayed()
-        compose.onNodeWithText("আজ, ১৬ ডিসে").assertIsDisplayed()
+        compose.onNodeWithText("আজ, " + BnFormat.shortDate(Clock.System.todayIn(TimeZone.currentSystemDefault())))
+            .assertIsDisplayed()
         shot("s07-entry-120x5")
         compose.onNodeWithText("বিবরণ (ঐচ্ছিক)").performTextInput("নগদ দিলাম")
 

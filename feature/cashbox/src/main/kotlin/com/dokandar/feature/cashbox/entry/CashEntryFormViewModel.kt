@@ -70,6 +70,8 @@ data class CashEntryFormUiState(
     val lowCash: LowCash? = null,
     /** Only for ADJUSTMENT, which keeps its sign: true if it took cash out. */
     val adjustOut: Boolean = false,
+    /** The মালিক দিল R-C4 added for the entry being edited, if any: delete asks about it (M4.3). */
+    val linkedOwnerIn: Long? = null,
 ) {
     val result: CalcResult get() = Calculator.evaluate(expr)
 
@@ -90,6 +92,9 @@ data class CashEntryFormUiState(
 
     val error: InputError? get() = (result as? CalcResult.Error)?.error ?: saveError
 }
+
+/** A cash entry S11 deleted, with the মালিক দিল deleted along with it, for S10's আনডু. */
+data class DeletedCash(val entryId: String, val ownerInId: String? = null)
 
 /** S11 add or edit a cash entry (F10, F11, US-14), with the S12 low-cash prompt (US-15). */
 @HiltViewModel
@@ -120,12 +125,18 @@ class CashEntryFormViewModel @Inject constructor(
     val state: StateFlow<CashEntryFormUiState> = _state.asStateFlow()
 
     private var loaded: CashEntry? = null
+    private var linked: CashEntry? = null
     private var shopId: String? = null
 
     private val _saved = Channel<String>(Channel.BUFFERED)
 
     /** Emits the entry's ID once saved; S10 is then shown again. */
     val saved = _saved.receiveAsFlow()
+
+    private val _deleted = Channel<DeletedCash>(Channel.BUFFERED)
+
+    /** Emits what was deleted (F06); S10 then offers আনডু. */
+    val deleted = _deleted.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -144,6 +155,7 @@ class CashEntryFormViewModel @Inject constructor(
         shopId = shop.id
         val entry = entryId?.let { cash.getEntry(it) }
         loaded = entry
+        linked = entry?.let { cash.linkedOwnerIn(it.id) }
         entry?.note?.let { note.setTextAndPlaceCursorAtEnd(it) }
         _state.update { s ->
             if (entry == null) {
@@ -154,6 +166,7 @@ class CashEntryFormViewModel @Inject constructor(
                     expr = abs(entry.amount).takeIf { it > 0 }?.let(Calculator::plain) ?: "",
                     date = entry.date,
                     adjustOut = entry.kind == CashKind.ADJUSTMENT && entry.amount < 0,
+                    linkedOwnerIn = linked?.amount,
                 )
             }
         }
@@ -252,5 +265,23 @@ class CashEntryFormViewModel @Inject constructor(
             id
         }
         _saved.send(id)
+    }
+
+    /**
+     * Moves the entry being edited to the recycle bin (R-D2). With [alsoOwnerIn], the মালিক দিল
+     * R-C4 added for it goes too, in the same transaction.
+     */
+    fun delete(alsoOwnerIn: Boolean = false) {
+        val old = loaded ?: return
+        if (_state.value.saving) return
+        _state.update { it.copy(saving = true) }
+        val ownerIn = linked?.takeIf { alsoOwnerIn }
+        viewModelScope.launch {
+            transactions.run {
+                cash.deleteEntry(old.id)
+                ownerIn?.let { cash.deleteEntry(it.id) }
+            }
+            _deleted.send(DeletedCash(old.id, ownerIn?.id))
+        }
     }
 }

@@ -117,6 +117,7 @@ fun PartyLedgerRoute(
     onOpenEntry: (partyId: String, txnId: String) -> Unit = { _, _ -> },
     onPartyDelete: (partyId: String, name: String) -> Unit = { _, _ -> },
     deletedTxn: String? = null,
+    deletedOwnerIn: String? = null,
     onConsumeDeletedTxn: () -> Unit = {},
     viewModel: PartyLedgerViewModel = hiltViewModel(),
 ) {
@@ -144,9 +145,10 @@ fun PartyLedgerRoute(
     val consumeDeleted by rememberUpdatedState(onConsumeDeletedTxn)
     LaunchedEffect(deletedTxn) {
         val id = deletedTxn ?: return@LaunchedEffect
+        val ownerIn = deletedOwnerIn
         consumeDeleted()
         // A scope that outlives this effect: clearing the key above would otherwise cancel the snackbar.
-        scope.launch { if (snackbar.showUndo(entryDeleted, undo)) viewModel.restoreTxn(id) }
+        scope.launch { if (snackbar.showUndo(entryDeleted, undo)) viewModel.restoreTxn(id, ownerIn) }
     }
     Box(modifier.fillMaxSize()) {
         PartyLedgerScreen(
