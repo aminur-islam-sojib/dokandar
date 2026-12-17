@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -58,6 +59,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokandar.core.designsystem.component.DkBanner
 import com.dokandar.core.designsystem.component.DkButton
+import com.dokandar.core.designsystem.component.DkConfirmDialog
 import com.dokandar.core.designsystem.component.DkTextButton
 import com.dokandar.core.designsystem.component.DkTextField
 import com.dokandar.core.designsystem.component.DkTopBar
@@ -82,6 +84,8 @@ data class ProductFormActions(
     /** Returns false when the name is refused, so the dialog stays open. */
     val onAddUnit: (String) -> Boolean = { true },
     val onSave: () -> Unit = {},
+    /** Only while editing: asks first, then deletes the product with its moves (F06). */
+    val onDelete: () -> Unit = {},
 )
 
 @Composable
@@ -89,11 +93,14 @@ fun ProductFormRoute(
     onClose: () -> Unit,
     onFinish: (productId: String) -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: (DeletedProduct) -> Unit = {},
     viewModel: ProductFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val finish by rememberUpdatedState(onFinish)
+    val deleted by rememberUpdatedState(onDelete)
     LaunchedEffect(viewModel) { viewModel.saved.collect { finish(it) } }
+    LaunchedEffect(viewModel) { viewModel.deleted.collect { deleted(it) } }
     ProductFormScreen(
         state = state,
         name = viewModel.name,
@@ -104,6 +111,7 @@ fun ProductFormRoute(
             onPickUnit = viewModel::pickUnit,
             onAddUnit = viewModel::addUnit,
             onSave = viewModel::save,
+            onDelete = viewModel::delete,
         ),
         modifier = modifier,
     )
@@ -122,6 +130,7 @@ fun ProductFormScreen(
 ) {
     var picking by rememberSaveable { mutableStateOf(startWithSheet) }
     var addingUnit by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
@@ -133,6 +142,17 @@ fun ProductFormScreen(
             onBackClick = actions.onClose,
             backLabel = stringResource(R.string.product_close),
             navigationIcon = DkIcons.Close,
+            actions = {
+                if (state.editing) {
+                    IconButton(onClick = { confirmDelete = true }, enabled = state.ready && !state.saving) {
+                        Icon(
+                            DkIcons.Delete,
+                            contentDescription = stringResource(R.string.product_delete),
+                            tint = Dk.colors.gave,
+                        )
+                    }
+                }
+            },
         )
         Column(
             Modifier
@@ -178,6 +198,19 @@ fun ProductFormScreen(
                 addingUnit = true
             },
             onDismiss = { picking = false },
+        )
+    }
+    if (confirmDelete) {
+        DkConfirmDialog(
+            title = stringResource(R.string.product_delete_title, name.text.toString().trim()),
+            message = stringResource(R.string.product_delete_message),
+            confirmText = stringResource(R.string.move_delete_confirm),
+            cancelText = stringResource(R.string.product_cancel),
+            onConfirm = {
+                confirmDelete = false
+                actions.onDelete()
+            },
+            onDismiss = { confirmDelete = false },
         )
     }
     if (addingUnit) {

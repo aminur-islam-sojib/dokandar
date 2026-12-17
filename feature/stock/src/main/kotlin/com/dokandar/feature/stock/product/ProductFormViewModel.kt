@@ -43,6 +43,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
+/** What S14 deleted, for S13's আনডু. */
+data class DeletedProduct(val id: String, val name: String)
+
 /** A custom unit name: short enough for a chip and a list row. */
 const val MAX_UNIT_LENGTH = 20
 
@@ -96,6 +99,13 @@ class ProductFormViewModel @Inject constructor(
     /** Emits the product's ID once saved. */
     val saved = _saved.receiveAsFlow()
 
+    private val _deleted = Channel<DeletedProduct>(Channel.BUFFERED)
+
+    /** Emits the deleted product; S13 then offers আনডু. */
+    val deleted = _deleted.receiveAsFlow()
+
+    private var loadedName: String = ""
+
     init {
         viewModelScope.launch { load() }
     }
@@ -106,6 +116,7 @@ class ProductFormViewModel @Inject constructor(
         stock.ensureBuiltInUnits(shop.id)
         val product = productId?.let { stock.getProduct(it) }
         product?.let {
+            loadedName = it.name
             name.setTextAndPlaceCursorAtEnd(it.name)
             _state.update { s -> s.copy(unitId = it.unitId) }
         }
@@ -173,6 +184,17 @@ class ProductFormViewModel @Inject constructor(
                 id
             }
             _saved.send(id)
+        }
+    }
+
+    /** F06: the product and its moves go to the recycle bin together. */
+    fun delete() {
+        val id = productId ?: return
+        if (_state.value.saving) return
+        _state.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            stock.deleteProduct(id)
+            _deleted.send(DeletedProduct(id, loadedName))
         }
     }
 

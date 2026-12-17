@@ -170,4 +170,16 @@ class ProductFormViewModelTest {
         assertEquals("কেজি", stock.products.value.single().unitName)
         assertTrue(stock.moves.value.isEmpty())
     }
+
+    @Test
+    fun `F06 deleting a product while editing sends it to the bin`() = runTest {
+        stock.ensureBuiltInUnits("demo")
+        val id = stock.addProduct("demo", "চাল", "u-বস্তা")
+        val vm = form(id)
+        vm.delete()
+        assertEquals(DeletedProduct(id, "চাল"), vm.deleted.first())
+        assertTrue(stock.products.value.isEmpty())
+        form().delete() // a new product has nothing to delete
+        assertEquals(1, stock.deletedProducts.size)
+    }
 }

@@ -61,9 +61,18 @@ fun DkFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifier
     }
 }
 
-/** Two-way toggle, 48 dp (কাস্টমার / সাপ্লায়ার, আমি পাবো / আমি দেবো). Selected shows a check. */
+/**
+ * Two-way toggle, 48 dp (কাস্টমার / সাপ্লায়ার, আমি পাবো / আমি দেবো). Selected shows a check.
+ * With [accent], the selected option is filled with its own colour (S16: কেনা primary, বেচা gave).
+ */
 @Composable
-fun DkSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun DkSegmented(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    accent: ((Int) -> Color)? = null,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -77,25 +86,27 @@ fun DkSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Un
     ) {
         options.forEachIndexed { i, label ->
             val selected = i == selectedIndex
+            val fill = accent?.invoke(i) ?: Dk.colors.mintLight
+            val content = if (accent != null) Dk.colors.onPrimary else Dk.colors.primaryDark
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 42.dp)
                     .clip(CircleShape)
-                    .background(if (selected) Dk.colors.mintLight else Color.Transparent)
+                    .background(if (selected) fill else Color.Transparent)
                     .selectable(selected = selected, onClick = { onSelect(i) }, role = Role.RadioButton),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selected) {
-                    Icon(DkIcons.Check, null, tint = Dk.colors.primaryDark, modifier = Modifier.size(18.dp))
+                    Icon(DkIcons.Check, null, tint = content, modifier = Modifier.size(18.dp))
                     Box(Modifier.size(6.dp))
                 }
                 Text(
                     label,
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                     fontWeight = FontWeight.SemiBold,
-                    color = if (selected) Dk.colors.primaryDark else Dk.colors.muted,
+                    color = if (selected) content else Dk.colors.muted,
                 )
             }
         }

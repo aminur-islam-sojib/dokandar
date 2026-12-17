@@ -38,6 +38,8 @@ fun DkTextField(
     inputTransformation: InputTransformation? = null,
     onKeyboardAction: (() -> Unit)? = null,
     multiLine: Boolean = false,
+    /** Shown after the text, such as the unit beside a quantity (S16). */
+    suffix: String? = null,
 ) {
     val limit = maxLength?.let { InputTransformation.maxLength(it) }
     val transformation = when {
@@ -50,6 +52,7 @@ fun DkTextField(
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
+        suffix = suffix?.let { { Text(it, color = c.muted) } },
         supportingText = (error ?: supporting)?.let { { Text(it) } },
         isError = error != null,
         lineLimits = if (multiLine) TextFieldLineLimits.MultiLine(3, 8) else TextFieldLineLimits.SingleLine,

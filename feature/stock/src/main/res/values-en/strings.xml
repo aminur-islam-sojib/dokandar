@@ -51,6 +51,58 @@
     <string name="product_error_cost_large">At most ৳10 crore</string>
     <string name="product_error_unit_name">Enter a unit name (up to 20 characters)</string>
 
+    <string name="product_ledger_back">Back</string>
+    <string name="product_ledger_edit">Edit product</string>
+    <string name="ledger_unit">Unit: %1$s</string>
+    <string name="ledger_in_stock">In stock</string>
+    <string name="ledger_value">Stock value</string>
+    <string name="ledger_average">Average cost %1$s / %2$s</string>
+    <string name="ledger_totals">Bought %1$s · Sold %2$s</string>
+    <string name="ledger_col_date">Date and note</string>
+    <string name="ledger_col_in">In</string>
+    <string name="ledger_col_out">Out</string>
+    <string name="ledger_col_after">Stock</string>
+    <string name="ledger_line_in">Bought</string>
+    <string name="ledger_line_out">Sold</string>
+    <string name="ledger_line_cost">%1$s · total %2$s</string>
+    <string name="ledger_open_move">Edit</string>
+    <string name="ledger_empty">Nothing bought or sold yet. Use the buttons below to add it.</string>
+    <string name="ledger_buy">Buy</string>
+    <string name="ledger_sell">Sell</string>
+    <string name="ledger_move_deleted">Entry deleted</string>
+    <string name="ledger_undo">Undo</string>
+
+    <string name="move_back">Back</string>
+    <string name="move_in_stock">In stock: %1$s %2$s</string>
+    <string name="move_buy">+ Buy</string>
+    <string name="move_sell">− Sell</string>
+    <string name="move_qty">Quantity *</string>
+    <string name="move_cost">Total cost *</string>
+    <string name="move_cost_help">%2$s per %1$s · stock value will be %3$s</string>
+    <string name="move_after_sale">Stock after the sale</string>
+    <string name="move_after_value">%1$s %2$s · %3$s</string>
+    <string name="move_note">Note (optional)</string>
+    <string name="move_note_hint">For example: from the supplier</string>
+    <string name="move_date_today">Today, %1$s</string>
+    <string name="move_date_change">Change date, now %1$s</string>
+    <string name="move_save">Save</string>
+    <string name="move_delete">Delete entry</string>
+    <string name="move_delete_title">Delete this entry?</string>
+    <string name="move_delete_message">It goes to the recycle bin for 30 days. Stock and value are worked out again.</string>
+    <string name="move_delete_confirm">Delete</string>
+    <string name="move_cancel">Cancel</string>
+    <string name="move_delete_blocked">Can’t delete</string>
+    <string name="move_delete_blocked_message">Without it, the sale on %1$s would have only %2$s %3$s in stock. Change that sale first.</string>
+    <string name="move_ok">OK</string>
+    <string name="move_error_too_much">In stock: %1$s %2$s</string>
+    <string name="move_error_later_sale">With this change the sale on %1$s would have only %2$s %3$s in stock, so it can’t be saved.</string>
+    <string name="move_error_note">At most 200 characters</string>
+
+    <string name="product_delete">Delete product</string>
+    <string name="product_delete_title">Delete %1$s?</string>
+    <string name="product_delete_message">The product and all its purchases and sales go to the recycle bin and leave the stock value. You can restore them within 30 days.</string>
+    <string name="stock_product_deleted">%1$s deleted</string>
+
     <string-array name="stock_units">
         <item>kg</item>
         <item>g</item>

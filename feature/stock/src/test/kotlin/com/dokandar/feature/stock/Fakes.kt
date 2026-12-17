@@ -19,6 +19,8 @@ import com.dokandar.core.domain.repository.SettingsRepository
 import com.dokandar.core.domain.repository.StockRepository
 import com.dokandar.core.domain.repository.TransactionRunner
 import com.dokandar.core.domain.rules.replayStock
+import com.dokandar.core.domain.rules.replayWithChange
+import com.dokandar.core.domain.rules.stockOrder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -74,18 +76,69 @@ internal class FakeStock : StockRepository {
         }
     }
 
+    /** Moves deleted (and not restored), kept for [restoreMove]. */
+    val deletedMoves = mutableListOf<StockMove>()
+    val deletedProducts = mutableListOf<Product>()
+
+    private fun own(productId: String) = moves.value.filter { it.productId == productId }
+
     override suspend fun addMove(businessId: String, move: StockMove): StockResult {
-        moves.value += move.copy(id = "m${++ids}", createdAt = ids.toLong())
-        return StockResult.Ok(StockState())
+        val new = move.copy(
+            id = move.id.ifBlank { "m${++ids}" },
+            createdAt =
+                move.createdAt.takeIf { it > 0 } ?: (++ids).toLong(),
+        )
+        val r = replayWithChange(own(move.productId), null, new)
+        if (r is StockResult.Ok) moves.value += new
+        return r
     }
 
-    override fun observeLedger(productId: String): Flow<ProductLedger?> = emptyFlow()
-    override suspend fun deleteProduct(productId: String) = Unit
-    override suspend fun restoreProduct(productId: String) = Unit
-    override suspend fun getMove(moveId: String): StockMove? = null
-    override suspend fun updateMove(move: StockMove): StockResult = error("unused")
-    override suspend fun deleteMove(moveId: String): StockResult = error("unused")
-    override suspend fun restoreMove(moveId: String): StockResult = error("unused")
+    override fun observeLedger(productId: String): Flow<ProductLedger?> =
+        kotlinx.coroutines.flow.combine(products, moves) { ps, ms ->
+            ps.firstOrNull { it.id == productId }?.let { p ->
+                val own = ms.filter { it.productId == productId }.sortedWith(stockOrder)
+                ProductLedger(p, own, (replayStock(own) as? StockResult.Ok)?.state ?: StockState())
+            }
+        }
+
+    override suspend fun deleteProduct(productId: String) {
+        deletedProducts += products.value.filter { it.id == productId }
+        products.value = products.value.filterNot { it.id == productId }
+    }
+
+    override suspend fun restoreProduct(productId: String) {
+        products.value += deletedProducts.filter { it.id == productId }
+        deletedProducts.removeAll { it.id == productId }
+    }
+
+    override suspend fun getMove(moveId: String): StockMove? = moves.value.firstOrNull { it.id == moveId }
+
+    override suspend fun updateMove(move: StockMove): StockResult {
+        val old = moves.value.first { it.id == move.id }
+        val r = replayWithChange(own(old.productId), old.id, move)
+        if (r is StockResult.Ok) moves.value = moves.value.map { if (it.id == move.id) move else it }
+        return r
+    }
+
+    override suspend fun deleteMove(moveId: String): StockResult {
+        val old = moves.value.first { it.id == moveId }
+        val r = replayWithChange(own(old.productId), old.id, null)
+        if (r is StockResult.Ok) {
+            moves.value = moves.value.filterNot { it.id == moveId }
+            deletedMoves += old
+        }
+        return r
+    }
+
+    override suspend fun restoreMove(moveId: String): StockResult {
+        val old = deletedMoves.first { it.id == moveId }
+        val r = replayWithChange(own(old.productId), null, old)
+        if (r is StockResult.Ok) {
+            moves.value += old
+            deletedMoves.remove(old)
+        }
+        return r
+    }
 }
 
 internal class FakeTransactions : TransactionRunner {

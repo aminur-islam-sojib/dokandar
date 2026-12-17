@@ -2,9 +2,11 @@ package com.dokandar.app.stock
 
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -68,6 +70,19 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         }
     }
 
+    /** Saving a new product opens its S15 (M5.2); back goes to S13. */
+    private fun saveNewProduct(name: String) {
+        compose.onNodeWithText("সেভ করুন").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText(name) and isHeading()).fetchSemanticsNodes().isNotEmpty() &&
+                count("স্টকে আছে") > 0
+        }
+        val back = hasContentDescription("পেছনে যান") and hasClickAction()
+        compose.waitUntil(10_000) { compose.onAllNodes(back).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(back).performClick()
+        waitFor("মোট স্টকের দাম")
+    }
+
     private fun pickUnit(label: String) {
         compose.onNodeWithTag(PRODUCT_UNIT_TAG).performClick()
         compose.waitUntil(10_000) {
@@ -106,7 +121,7 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("মোট কেনা দাম").performTextInput("১২০০")
         waitFor("প্রতি বস্তা গড়ে ৳৬০ · পরে কেনা বা বেচা যোগ করা যাবে।")
         shot("s14-opening-stock")
-        compose.onNodeWithText("সেভ করুন").performClick()
+        saveNewProduct("চাউল")
         waitRow("চাউল", "২০ বস্তা", "৳১,২০০")
         waitTag(STOCK_TOTAL_TAG, "৳১,২০০")
 
@@ -126,7 +141,7 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("শুরুর স্টক").performTextInput("10")
         compose.onNodeWithText("মোট কেনা দাম").performTextInput("300")
         waitFor("প্রতি হালি গড়ে ৳৩০ · পরে কেনা বা বেচা যোগ করা যাবে।")
-        compose.onNodeWithText("সেভ করুন").performClick()
+        saveNewProduct("ডিম")
         waitRow("ডিম", "১০ হালি", "৳৩০০")
         waitTag(STOCK_TOTAL_TAG, "৳১,৫০০")
 
@@ -134,7 +149,7 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         openForm()
         compose.onNodeWithText("প্রোডাক্টের নাম *").performTextInput("চিনি")
         pickUnit("কেজি")
-        compose.onNodeWithText("সেভ করুন").performClick()
+        saveNewProduct("চিনি")
         waitRow("চিনি", "স্টক শেষ")
         runBlocking {
             val rice = stock.observeProducts(shop).first().single { it.product.name == "চাউল" }.product.id
@@ -180,7 +195,7 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
     }
 
     @Test
-    fun tappingAProductOpensItForEditing() {
+    fun theLedgerEditsTheProduct() {
         val shop = shop()
         runBlocking {
             val kg = stock.observeUnits(shop).first().first { it.name == "কেজি" }.id
@@ -189,6 +204,10 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         openStock()
         waitRow("ডাল", "স্টক শেষ")
         compose.onNode(hasText("ডাল") and hasClickAction()).performClick()
+        waitFor("ইউনিট: কেজি")
+        val edit = hasContentDescription("প্রোডাক্ট এডিট করুন") and hasClickAction()
+        compose.waitUntil(10_000) { compose.onAllNodes(edit).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(edit).performClick()
         waitFor("প্রোডাক্ট এডিট")
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasText("ডাল") and hasText("প্রোডাক্টের নাম *")).fetchSemanticsNodes().isNotEmpty()
@@ -196,6 +215,12 @@ abstract class StockHomeTestBase(theme: String) : AppTest(theme) {
         compose.onNodeWithText("শুরুর স্টক").assertDoesNotExist()
         compose.onNodeWithText("প্রোডাক্টের নাম *").performTextInput(" বুট")
         compose.onNodeWithText("সেভ করুন").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("ডাল বুট") and isHeading()).fetchSemanticsNodes().isNotEmpty()
+        }
+        val back = hasContentDescription("পেছনে যান") and hasClickAction()
+        compose.waitUntil(10_000) { compose.onAllNodes(back).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(back).performClick()
         waitRow("ডাল বুট", "স্টক শেষ")
     }
 }

@@ -24,10 +24,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -47,13 +51,17 @@ import com.dokandar.core.designsystem.component.DkBanner
 import com.dokandar.core.designsystem.component.DkEmptyState
 import com.dokandar.core.designsystem.component.DkFab
 import com.dokandar.core.designsystem.component.DkSearchField
+import com.dokandar.core.designsystem.component.DkSnackbarHost
 import com.dokandar.core.designsystem.component.HIDDEN_AMOUNT
+import com.dokandar.core.designsystem.component.showUndo
 import com.dokandar.core.designsystem.icon.DkIcons
 import com.dokandar.core.designsystem.theme.Dk
 import com.dokandar.core.designsystem.theme.DokandarTheme
 import com.dokandar.core.designsystem.theme.Spacing
 import com.dokandar.core.domain.model.BUILT_IN_UNITS
 import com.dokandar.feature.stock.R
+import com.dokandar.feature.stock.product.DeletedProduct
+import kotlinx.coroutines.launch
 
 const val STOCK_TOTAL_TAG = "stock_total"
 
@@ -75,17 +83,33 @@ fun StockHomeRoute(
     onAddProduct: () -> Unit,
     onProductClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    deletedProduct: DeletedProduct? = null,
+    onConsumeDeletedProduct: () -> Unit = {},
     viewModel: StockHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StockHomeScreen(
-        state = state,
-        query = viewModel.query,
-        onEyeClick = viewModel::toggleAmounts,
-        onAddProduct = onAddProduct,
-        onProductClick = onProductClick,
-        modifier = modifier,
-    )
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val undo = stringResource(R.string.ledger_undo)
+    val deletedText = deletedProduct?.let { stringResource(R.string.stock_product_deleted, it.name) }
+    val consume by rememberUpdatedState(onConsumeDeletedProduct)
+    LaunchedEffect(deletedProduct) {
+        val deleted = deletedProduct ?: return@LaunchedEffect
+        val message = deletedText ?: return@LaunchedEffect
+        consume()
+        // A scope that outlives this effect: clearing the key above would otherwise cancel the snackbar.
+        scope.launch { if (snackbar.showUndo(message, undo)) viewModel.restoreProduct(deleted.id) }
+    }
+    Box(modifier.fillMaxSize()) {
+        StockHomeScreen(
+            state = state,
+            query = viewModel.query,
+            onEyeClick = viewModel::toggleAmounts,
+            onAddProduct = onAddProduct,
+            onProductClick = onProductClick,
+        )
+        DkSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
+    }
 }
 
 /** S13: total stock value, search, product rows (quantity, unit, value) and the add button. */

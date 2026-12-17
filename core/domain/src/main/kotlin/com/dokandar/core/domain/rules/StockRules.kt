@@ -68,3 +68,70 @@ fun mulDivRoundHalfUp(a: Long, b: Long, c: Long): Long {
     }
     return result.longValueExact()
 }
+
+/** S15: one move and the stock right after it (R-S4: always replayed, never stored). */
+data class StockLine(val move: StockMove, val after: StockState)
+
+/** S15 header: everything bought and sold, in thousandths. */
+data class StockTotals(val boughtMilli: Long, val soldMilli: Long)
+
+/**
+ * R-S1, R-S2 and R-S4: the running stock after each move, in replay order (S15 shows it newest first).
+ * A stored history never goes below zero (R-S6 is checked on every write); if one did, the line shows
+ * the quantity and no value instead of failing.
+ */
+fun stockLines(moves: List<StockMove>): List<StockLine> {
+    var s = StockState()
+    return moves.sortedWith(stockOrder).map { m ->
+        s = when (m.direction) {
+            MoveDirection.IN -> StockState(s.qtyMilli + m.qtyMilli, s.valuePaisa + (m.totalCost ?: 0))
+
+            MoveDirection.OUT -> if (m.qtyMilli > s.qtyMilli || s.qtyMilli == 0L) {
+                StockState(s.qtyMilli - m.qtyMilli, 0)
+            } else {
+                StockState(
+                    s.qtyMilli - m.qtyMilli,
+                    s.valuePaisa - mulDivRoundHalfUp(s.valuePaisa, m.qtyMilli, s.qtyMilli),
+                )
+            }
+        }
+        StockLine(m, s)
+    }
+}
+
+fun stockTotals(moves: List<StockMove>): StockTotals = StockTotals(
+    boughtMilli = moves.filter { it.direction == MoveDirection.IN }.sumOf { it.qtyMilli },
+    soldMilli = moves.filter { it.direction == MoveDirection.OUT }.sumOf { it.qtyMilli },
+)
+
+/** Why S16 cannot save a move, or what the stock becomes if it does. */
+sealed interface MoveCheck {
+    /** Saving leaves the product with [after] (all moves, this one included). */
+    data class Ok(val after: StockState) : MoveCheck
+
+    /** R-S6: this sale is larger than the [availableMilli] in stock on its date ("স্টকে আছে ১০ বস্তা"). */
+    data class TooMuch(val availableMilli: Long) : MoveCheck
+
+    /**
+     * R-S4, R-S6: the change leaves a later sale, [sale], without stock ([availableMilli] at that point),
+     * as when a stock-in is edited below what was sold after it.
+     */
+    data class BreaksLaterSale(val sale: StockMove, val availableMilli: Long) : MoveCheck
+}
+
+/**
+ * S16: checks [candidate] (a new move, or the new version of the move with [candidate]'s ID) against the
+ * product's live [moves], or a delete when [candidate] is null and [deleteId] names the move.
+ */
+fun checkMove(moves: List<StockMove>, candidate: StockMove?, deleteId: String? = null): MoveCheck {
+    val replaceId = candidate?.id?.takeIf { id -> moves.any { it.id == id } } ?: deleteId
+    return when (val r = replayWithChange(moves, replaceId, candidate)) {
+        is StockResult.Ok -> MoveCheck.Ok(r.state)
+
+        is StockResult.Insufficient -> if (candidate != null && r.move.id == candidate.id) {
+            MoveCheck.TooMuch(r.availableMilli)
+        } else {
+            MoveCheck.BreaksLaterSale(r.move, r.availableMilli)
+        }
+    }
+}

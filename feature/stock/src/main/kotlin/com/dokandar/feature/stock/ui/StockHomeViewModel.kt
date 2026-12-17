@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** The latest stock move, for the row's second line ("শেষ বেচা ১৫ ডিসে"). */
 @Immutable
@@ -65,7 +66,7 @@ sealed interface StockUiState {
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class StockHomeViewModel @Inject constructor(
-    stock: StockRepository,
+    private val stock: StockRepository,
     businesses: BusinessRepository,
     settings: SettingsRepository,
     private val privacy: PrivacyState,
@@ -84,6 +85,11 @@ class StockHomeViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StockUiState.Loading)
 
     fun toggleAmounts() = privacy.toggle()
+
+    /** আনডু after S14 deleted a product: it comes back with the moves deleted with it. */
+    fun restoreProduct(productId: String) {
+        viewModelScope.launch { stock.restoreProduct(productId) }
+    }
 
     private fun List<ProductStock>.toUi(bangla: Boolean, hidden: Boolean, q: String) = StockUiState.Ready(
         total = BnFormat.money(totalStockValue(map { it.state }), bangla),
